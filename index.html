@@ -1510,6 +1510,12 @@
         return { records: sortRecords(local), source: 'local-fallback' };
       }
 
+      function safeDurationText(r) {
+        const raw = String(r && r.durationFormatted ? r.durationFormatted : '').trim();
+        if (/^\d{2}:\d{2}$/.test(raw)) return raw;
+        return formatDuration(r ? r.durationMs : 0);
+      }
+
       function renderEndLeaderboard(records, currentId) {
         const top5 = records.slice(0, 5);
         if (!top5.length) {
@@ -1529,7 +1535,7 @@
               <div class="flex items-center gap-3 shrink-0 tabular-nums">
                 <span class="text-emerald-300 font-extrabold">${Number(r.score || 0)}</span>
                 <span class="text-slate-300">${Number(r.correctCount || 0)}B/${Number(r.wrongCount || 0)}S</span>
-                <span class="text-sky-300 font-semibold">${escapeHtml(r.durationFormatted || formatDuration(r.durationMs))}</span>
+                <span class="text-sky-300 font-semibold">${escapeHtml(safeDurationText(r))}</span>
               </div>
             </div>
           `;
@@ -1606,7 +1612,7 @@
               <td class="py-2.5 px-3 font-extrabold text-emerald-300">${Number(r.score || 0)}</td>
               <td class="py-2.5 px-3 text-emerald-200">${Number(r.correctCount || 0)}</td>
               <td class="py-2.5 px-3 text-rose-300">${Number(r.wrongCount || 0)}</td>
-              <td class="py-2.5 px-3 text-sky-300 tabular-nums">${escapeHtml(r.durationFormatted || formatDuration(r.durationMs))}</td>
+              <td class="py-2.5 px-3 text-sky-300 tabular-nums">${escapeHtml(safeDurationText(r))}</td>
             </tr>
           `;
         }).join('');
@@ -1630,7 +1636,7 @@
             r.correctCount,
             r.wrongCount,
             r.accuracyPercent || Math.round((Number(r.correctCount || 0) / 10) * 100),
-            r.durationFormatted || formatDuration(r.durationMs),
+            safeDurationText(r),
             r.durationMs || 0,
             r.avgQuestionSec || 0,
             r.playedAt || ''

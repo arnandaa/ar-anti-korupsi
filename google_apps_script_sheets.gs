@@ -25,6 +25,13 @@ function formatWibTimestamp_(val) {
   return str.replace(/Waktu Indochina|Indochina Time/gi, 'WIB');
 }
 
+function formatDurationMmSs_(ms) {
+  const totalSec = Math.max(0, Math.floor(Number(ms || 0) / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+}
+
 function getOrCreateSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   if (ss.getSpreadsheetTimeZone() !== TIMEZONE_ID) {
@@ -123,11 +130,12 @@ function updateLeaderboardTab_(rawSheet) {
       Number(r[7] || 0),
       Number(r[8] || 0),
       Number(r[10] || 0),
-      r[12],
+      formatDurationMmSs_(r[11]),
       betterPct + '%'
     ];
   });
 
+  rankSheet.getRange(2, 10, out.length, 1).setNumberFormat('@');
   rankSheet.getRange(2, 1, out.length, headers.length).setValues(out);
   rankSheet.autoResizeColumns(1, headers.length);
 }
@@ -138,12 +146,20 @@ function setupSpreadsheetFormat() {
   const lastRow = sheet.getLastRow();
   if (lastRow > 1) {
     const timeRange = sheet.getRange(2, 1, lastRow - 1, 1);
-    const values = timeRange.getValues();
-    const fixed = values.map(function (row) {
+    const fixedTimes = timeRange.getValues().map(function (row) {
       return [formatWibTimestamp_(row[0])];
     });
     timeRange.setNumberFormat('@');
-    timeRange.setValues(fixed);
+    timeRange.setValues(fixedTimes);
+
+    // Fix column M (Waktu Selesai) to plain text mm:ss computed from column L (Waktu ms)
+    const msValues = sheet.getRange(2, 12, lastRow - 1, 1).getValues();
+    const durRange = sheet.getRange(2, 13, lastRow - 1, 1);
+    const fixedDurs = msValues.map(function (row) {
+      return [formatDurationMmSs_(row[0])];
+    });
+    durRange.setNumberFormat('@');
+    durRange.setValues(fixedDurs);
   }
   updateLeaderboardTab_(sheet);
 }
@@ -178,6 +194,7 @@ function doPost(e) {
 
     const nextRow = sheet.getLastRow() + 1;
     sheet.getRange(nextRow, 1).setNumberFormat('@');
+    sheet.getRange(nextRow, 13).setNumberFormat('@');
     sheet.appendRow([
       formatWibTimestamp_(data.playedAt),
       data.id || '',
@@ -191,7 +208,7 @@ function doPost(e) {
       Number(data.totalQuestions || 10),
       Number(data.accuracyPercent || 0),
       Number(data.durationMs || 0),
-      data.durationFormatted || '00:00',
+      formatDurationMmSs_(data.durationMs),
       Number(data.avgQuestionSec || 0),
       valueSummary,
       wrongSummary
@@ -236,7 +253,7 @@ function doGet() {
         totalQuestions: Number(r[9] || 10),
         accuracyPercent: Number(r[10] || 0),
         durationMs: Number(r[11] || 0),
-        durationFormatted: String(r[12] || '00:00'),
+        durationFormatted: formatDurationMmSs_(r[11]),
         avgQuestionSec: Number(r[13] || 0),
         valueSummary: String(r[14] || '')
       };
