@@ -1,11 +1,12 @@
-const CACHE_NAME = 'ar-antikorupsi-v12';
+const CACHE_NAME = 'ar-antikorupsi-v13';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
-  './logo-asn-produktif.png'
+  './logo-asn-produktif.png',
+  './tutorial-poster.jpg'
 ];
 
 self.addEventListener('install', (event) => {
