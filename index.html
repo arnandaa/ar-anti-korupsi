@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Petualangan AR Anti Korupsi — Pendidikan Pancasila SD Kelas 4–6</title>
-  <meta name="theme-color" content="#0f3d3e" />
+  <title>Petualangan AR Anti Korupsi — Inspektorat Kota Padang</title>
+  <meta name="theme-color" content="#ffffff" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -442,6 +442,18 @@
       background: #0d7a5f;
       color: #ffffff;
       border-color: #34d399;
+    }
+
+    #ar-game-root[data-theme="v2"] #globalGameFooter {
+      background: rgba(255, 253, 248, 0.94);
+      border-color: #d6cebe;
+      color: #334b43;
+    }
+
+    #ar-game-root[data-theme="v3"] #globalGameFooter {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: rgba(15, 23, 42, 0.12);
+      color: #334155;
     }
 
     /* =========================================================
@@ -1077,7 +1089,7 @@
             <img src="./logo-asn-produktif.png" alt="Logo ASN Produktif" class="h-4 sm:h-5 w-auto object-contain" />
           </span>
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[11px] sm:text-xs font-bold">
-            Inspektorat Kota Padang • Pendidikan Pancasila SD 4–6
+            Inspektorat Kota Padang
           </div>
         </div>
         <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-white mb-1.5">
@@ -1486,6 +1498,11 @@
       </div>
     </div>
 
+    <!-- Global Persistent Footer (Semua Halaman Game) -->
+    <footer id="globalGameFooter" class="hidden relative z-30 shrink-0 w-full px-3 py-1.5 border-t border-white/10 bg-slate-950/70 text-[10px] sm:text-[11px] font-bold text-slate-200 text-center tracking-tight">
+      Kolaborasi Inspektorat Bersama Tim Augmented Reality Game Community
+    </footer>
+
     <!-- AR Hand & Cursor Overlay Canvas -->
     <canvas id="arCanvas"></canvas>
   </div>
@@ -1715,7 +1732,7 @@
       const DEFAULT_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyKWt-Cqqnb2S_Mn4b5IShKOFu1heBLbFRNi9O49GPCHLbiYWFD88eWvLif2FTXDNBoow/exec';
       const STORAGE_RECORDS_KEY = 'ar_antikorupsi_records_v1';
       const STORAGE_SHEETS_URL_KEY = 'ar_antikorupsi_sheets_url_v1';
-      const STORAGE_THEME_KEY = 'ar_antikorupsi_theme_v1';
+      const STORAGE_THEME_KEY = 'ar_antikorupsi_theme_v2';
       const toggleThemeBtn = document.getElementById('toggleThemeBtn');
       const themeMetaEl = document.querySelector('meta[name="theme-color"]');
 
@@ -1729,6 +1746,7 @@
       const landingKorupsiTyped = document.getElementById('landingKorupsiTyped');
       const landingFooterTyped = document.getElementById('landingFooterTyped');
       const topStatusOverlay = document.getElementById('topStatusOverlay');
+      const globalGameFooter = document.getElementById('globalGameFooter');
       const btnLandingStart = document.getElementById('btnLandingStart');
       const btnBackToLanding = document.getElementById('btnBackToLanding');
 
@@ -2470,6 +2488,9 @@
         const isLanding = name === 'landing';
         landingScreen.classList.toggle('hidden', !isLanding);
         topStatusOverlay.classList.toggle('hidden', isLanding);
+        if (globalGameFooter) {
+          globalGameFooter.classList.toggle('hidden', isLanding);
+        }
         if (btnBackToLanding) {
           btnBackToLanding.classList.toggle('hidden', name !== 'start');
         }
@@ -4515,9 +4536,9 @@
       });
 
       try {
-        applyTheme(localStorage.getItem(STORAGE_THEME_KEY) || 'v1');
+        applyTheme(localStorage.getItem(STORAGE_THEME_KEY) || 'v3');
       } catch (_) {
-        applyTheme('v1');
+        applyTheme('v3');
       }
 
       showScreen('landing');
