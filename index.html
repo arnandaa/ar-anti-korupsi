@@ -471,10 +471,10 @@
       align-items: center;
       padding: 0.02em 0.24em 0.06em;
       margin: 0 0.06em;
-      background: rgba(192, 246, 75, 0.38);
-      border-left: 2.5px solid #a3e635;
-      border-right: 2.5px solid #a3e635;
-      color: #365314;
+      background: rgba(254, 226, 226, 0.48);
+      border-left: 2.5px solid #ef4444;
+      border-right: 2.5px solid #ef4444;
+      color: #dc2626;
       font-style: italic;
       font-weight: 800;
       border-radius: 3px;
@@ -487,7 +487,7 @@
       left: -8px;
       border-left: 7px solid transparent;
       border-right: 7px solid transparent;
-      border-top: 11px solid #a3e635;
+      border-top: 11px solid #ef4444;
     }
 
     .landing-highlight-mark::after {
@@ -497,7 +497,59 @@
       right: -8px;
       border-left: 7px solid transparent;
       border-right: 7px solid transparent;
-      border-bottom: 11px solid #a3e635;
+      border-bottom: 11px solid #ef4444;
+    }
+
+    .landing-korupsi-layer {
+      position: absolute;
+      inset: 0;
+      display: inline-flex;
+      align-items: center;
+      padding: 0.02em 0.24em 0.06em;
+      color: #dc2626;
+      white-space: nowrap;
+    }
+
+    .landing-korupsi-layer.is-typing::after,
+    .landing-footer-cursor.is-typing::after {
+      content: "";
+      display: inline-block;
+      width: 2.5px;
+      height: 0.86em;
+      margin-left: 2px;
+      background: currentColor;
+      vertical-align: -0.06em;
+      animation: typingCaretBlink 0.7s steps(2, start) infinite;
+    }
+
+    @keyframes typingCaretBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .landing-slash-svg {
+      position: absolute;
+      inset: -4% -3%;
+      width: 106%;
+      height: 108%;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .landing-slash-path {
+      fill: none;
+      stroke: #991b1b;
+      stroke-width: 5.5;
+      stroke-linecap: round;
+      stroke-dasharray: 260;
+      stroke-dashoffset: 260;
+      opacity: 0;
+      transition: stroke-dashoffset 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
+    }
+
+    .landing-highlight-mark.is-slashed .landing-slash-path {
+      opacity: 0.94;
+      stroke-dashoffset: 0;
     }
 
     .landing-sticker {
@@ -627,18 +679,13 @@
     <!-- SCREEN 0: Landing Page Editorial (Acuan Visual + Branding ASN Produktif) -->
     <section id="landingScreen" class="relative z-40 flex-1 min-h-0 w-full flex flex-col justify-between px-4 sm:px-8 py-4 sm:py-6 overflow-y-auto">
       <!-- Header Branding Landing -->
-      <header class="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+      <header class="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-2.5 shrink-0">
         <div class="inline-flex items-center gap-2.5 sm:gap-3 bg-white/95 border border-slate-900/10 rounded-2xl px-3 py-1.5 shadow-sm">
           <img src="./logo-asn-produktif.png" alt="Logo ASN Produktif" class="h-6 sm:h-8 w-auto object-contain" />
           <span class="h-5 w-px bg-slate-900/15"></span>
           <span class="text-[11px] sm:text-xs font-extrabold tracking-tight text-slate-800">
             Inspektorat Kota Padang
           </span>
-        </div>
-
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#c6f750]/85 border border-slate-900/10 text-[11px] sm:text-xs font-bold text-slate-900 shadow-sm">
-          <span>🎯</span>
-          <span>Edukasi Antikorupsi SD 4–6</span>
         </div>
       </header>
 
@@ -664,9 +711,15 @@
             </svg>
           </div>
 
-          <!-- Baris 2 (Highlighted Marker Block) -->
+          <!-- Baris 2 (Highlighted Marker Block + Typing + Goresan) -->
           <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 my-0.5 sm:my-1">
-            <span class="landing-highlight-mark">korupsi</span>
+            <span id="landingKorupsiBox" class="landing-highlight-mark is-slashed">
+              <span class="invisible select-none" aria-hidden="true">korupsi</span>
+              <span id="landingKorupsiTyped" class="landing-korupsi-layer">korupsi</span>
+              <svg class="landing-slash-svg" viewBox="0 0 220 48" preserveAspectRatio="none" aria-hidden="true">
+                <path class="landing-slash-path" d="M6 31 C 64 23, 148 18, 214 15" />
+              </svg>
+            </span>
             <span class="landing-sticker px-3 sm:px-4 py-1 sm:py-1.5 text-[11px] sm:text-sm rotate-2">
               6 Mode AR &amp; Sentuh
             </span>
@@ -711,9 +764,9 @@
       </div>
 
       <!-- Footer Landing Page -->
-      <footer class="max-w-5xl w-full mx-auto pt-3 border-t border-slate-900/10 text-center shrink-0">
+      <footer class="max-w-5xl w-full mx-auto pt-3 border-t border-slate-900/10 text-center shrink-0 min-h-[2.25rem]">
         <p class="text-[11px] sm:text-xs font-bold text-slate-700 tracking-tight">
-          Kolaborasi Inspektorat Bersama Tim Augmented Reality Game Community
+          <span id="landingFooterTyped" class="landing-footer-cursor">Kolaborasi Inspektorat Bersama Tim Augmented Reality Game Community</span>
         </p>
       </footer>
     </section>
@@ -1412,6 +1465,9 @@
 
       const landingScreen = document.getElementById('landingScreen');
       const landingTransitionOverlay = document.getElementById('landingTransitionOverlay');
+      const landingKorupsiBox = document.getElementById('landingKorupsiBox');
+      const landingKorupsiTyped = document.getElementById('landingKorupsiTyped');
+      const landingFooterTyped = document.getElementById('landingFooterTyped');
       const topStatusOverlay = document.getElementById('topStatusOverlay');
       const btnLandingStart = document.getElementById('btnLandingStart');
       const btnBackToLanding = document.getElementById('btnBackToLanding');
@@ -2169,6 +2225,9 @@
             const curTheme = gameRootEl.getAttribute('data-theme') === 'v2' ? 'v2' : 'v1';
             themeMetaEl.setAttribute('content', curTheme === 'v2' ? '#f5f0e6' : '#0f3d3e');
           }
+        }
+        if (typeof syncLandingTypingLoops === 'function') {
+          syncLandingTypingLoops(isLanding);
         }
       }
 
@@ -4080,6 +4139,93 @@
           landingScreen.classList.remove('landing-launching');
           landingTransitionOverlay.classList.add('hidden');
         }, 700);
+      }
+
+      const KORUPSI_TEXT = 'korupsi';
+      const FOOTER_COLLAB_TEXT = 'Kolaborasi Inspektorat Bersama Tim Augmented Reality Game Community';
+      const landingTypingState = {
+        active: false,
+        korupsiLoopId: null,
+        footerLoopId: null,
+        korupsiStepId: null,
+        korupsiSlashId: null,
+        footerStepId: null,
+      };
+
+      function stopLandingTypingLoops() {
+        landingTypingState.active = false;
+        clearInterval(landingTypingState.korupsiLoopId);
+        clearInterval(landingTypingState.footerLoopId);
+        clearInterval(landingTypingState.korupsiStepId);
+        clearTimeout(landingTypingState.korupsiSlashId);
+        clearInterval(landingTypingState.footerStepId);
+        landingTypingState.korupsiLoopId = null;
+        landingTypingState.footerLoopId = null;
+        landingTypingState.korupsiStepId = null;
+        landingTypingState.korupsiSlashId = null;
+        landingTypingState.footerStepId = null;
+      }
+
+      function runTypewriter(el, fullText, stepMs, stepKey, onDone) {
+        if (!el) return;
+        clearInterval(landingTypingState[stepKey]);
+        el.textContent = '';
+        el.classList.add('is-typing');
+        let idx = 0;
+        landingTypingState[stepKey] = setInterval(() => {
+          if (!landingTypingState.active) {
+            clearInterval(landingTypingState[stepKey]);
+            return;
+          }
+          idx += 1;
+          el.textContent = fullText.slice(0, idx);
+          if (idx >= fullText.length) {
+            clearInterval(landingTypingState[stepKey]);
+            landingTypingState[stepKey] = null;
+            el.classList.remove('is-typing');
+            if (typeof onDone === 'function') onDone();
+          }
+        }, stepMs);
+      }
+
+      function playKorupsiTypingCycle() {
+        if (!landingKorupsiBox || !landingKorupsiTyped) return;
+        clearTimeout(landingTypingState.korupsiSlashId);
+        landingKorupsiBox.classList.remove('is-slashed');
+        runTypewriter(landingKorupsiTyped, KORUPSI_TEXT, 95, 'korupsiStepId', () => {
+          landingTypingState.korupsiSlashId = setTimeout(() => {
+            if (landingTypingState.active) {
+              landingKorupsiBox.classList.add('is-slashed');
+            }
+          }, 120);
+        });
+      }
+
+      function playFooterTypingCycle() {
+        if (!landingFooterTyped) return;
+        runTypewriter(landingFooterTyped, FOOTER_COLLAB_TEXT, 38, 'footerStepId');
+      }
+
+      function syncLandingTypingLoops(shouldRun) {
+        stopLandingTypingLoops();
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!shouldRun || prefersReduced) {
+          if (landingKorupsiTyped) {
+            landingKorupsiTyped.textContent = KORUPSI_TEXT;
+            landingKorupsiTyped.classList.remove('is-typing');
+          }
+          if (landingKorupsiBox) landingKorupsiBox.classList.add('is-slashed');
+          if (landingFooterTyped) {
+            landingFooterTyped.textContent = FOOTER_COLLAB_TEXT;
+            landingFooterTyped.classList.remove('is-typing');
+          }
+          return;
+        }
+        landingTypingState.active = true;
+        playKorupsiTypingCycle();
+        playFooterTypingCycle();
+        landingTypingState.korupsiLoopId = setInterval(playKorupsiTypingCycle, 5000);
+        landingTypingState.footerLoopId = setInterval(playFooterTypingCycle, 10000);
       }
 
       if (btnLandingStart) {
