@@ -15,7 +15,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Lexend:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
     #ar-game-root {
       position: fixed;
@@ -196,6 +196,253 @@
       opacity: 0;
       transition: transform 0.22s ease, opacity 0.22s ease;
     }
+
+    /* =========================================================
+       TAMPILAN 2: STUDIO KELAS CERAH (IMPECCABLE REDESIGN)
+       Warm Daylight Paper & Civic Ink Theme — Zero Feature Drift
+       ========================================================= */
+    #ar-game-root[data-theme="v2"] {
+      font-family: 'Lexend', system-ui, -apple-system, sans-serif;
+      background-color: #f5f0e6;
+      background-image: radial-gradient(#d5ccb9 1.3px, transparent 1.3px);
+      background-size: 22px 22px;
+      color: #132a24;
+    }
+
+    #ar-game-root[data-theme="v2"] h1,
+    #ar-game-root[data-theme="v2"] h2,
+    #ar-game-root[data-theme="v2"] h3 {
+      font-family: 'Bricolage Grotesque', 'Lexend', sans-serif;
+      letter-spacing: -0.025em;
+      color: #132a24;
+    }
+
+    #ar-game-root[data-theme="v2"] ::selection {
+      background: #fde68a;
+      color: #132a24;
+    }
+
+    #ar-game-root[data-theme="v2"] ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    #ar-game-root[data-theme="v2"] ::-webkit-scrollbar-track {
+      background: #eae2d2;
+      border-radius: 999px;
+    }
+    #ar-game-root[data-theme="v2"] ::-webkit-scrollbar-thumb {
+      background: #0d7a5f;
+      border-radius: 999px;
+    }
+
+    #ar-game-root[data-theme="v2"] :focus-visible {
+      outline: 2.5px solid #0d7a5f;
+      outline-offset: 2px;
+    }
+
+    #ar-game-root[data-theme="v2"] .video-scrim {
+      background: linear-gradient(180deg, rgba(245, 240, 230, 0.78) 0%, rgba(245, 240, 230, 0.38) 46%, rgba(245, 240, 230, 0.84) 100%);
+    }
+
+    #ar-game-root[data-theme="v2"] .glass-panel {
+      background: rgba(255, 253, 248, 0.95);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 1.5px solid #d6cebe;
+      box-shadow: 0 16px 34px -10px rgba(19, 42, 36, 0.16), 0 3px 0 #dfd7c8;
+      color: #132a24;
+    }
+
+    #ar-game-root[data-theme="v2"] .glass-pill {
+      background: rgba(255, 253, 248, 0.96);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 1.5px solid #d4cbb9;
+      box-shadow: 0 3px 8px rgba(19, 42, 36, 0.08);
+      color: #132a24;
+    }
+
+    #ar-game-root[data-theme="v2"] .flashcard-25d,
+    #ar-game-root[data-theme="v2"] .arena-card,
+    #ar-game-root[data-theme="v2"] .versus-card {
+      background: #ffffff;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 1.5px solid #cfc6b4;
+      box-shadow: 0 10px 22px -6px rgba(19, 42, 36, 0.15), 0 3px 0 #ddd4c3;
+      color: #132a24;
+    }
+
+    #ar-game-root[data-theme="v2"] .flashcard-25d.hovered,
+    #ar-game-root[data-theme="v2"] .arena-card.hovered {
+      border-color: #d97706;
+      background: #fffbeb;
+      box-shadow: 0 16px 30px -6px rgba(217, 119, 6, 0.24), 0 3px 0 #fcd34d;
+    }
+
+    #ar-game-root[data-theme="v2"] .flashcard-25d.grabbed {
+      border-color: #0d7a5f;
+      background: #ecfdf5;
+      box-shadow: 0 22px 38px -8px rgba(13, 122, 95, 0.30);
+    }
+
+    #ar-game-root[data-theme="v2"] .mode-card {
+      background: #fff9ee;
+      border: 1.5px solid #d9d0be;
+      color: #132a24;
+    }
+
+    #ar-game-root[data-theme="v2"] .mode-card:hover {
+      background: #ffffff;
+      border-color: #0d7a5f;
+    }
+
+    #ar-game-root[data-theme="v2"] .mode-card.selected {
+      background: #e6f6f0;
+      border-color: #0d7a5f;
+      box-shadow: 0 8px 18px -6px rgba(13, 122, 95, 0.24);
+    }
+
+    #ar-game-root[data-theme="v2"] .drop-zone {
+      background: rgba(239, 233, 220, 0.88);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 2px dashed #948b78;
+      color: #132a24;
+    }
+
+    #ar-game-root[data-theme="v2"] .drop-zone.active {
+      background: #e6f6f0;
+      border-color: #0d7a5f;
+    }
+
+    #ar-game-root[data-theme="v2"] .drop-zone.wrong {
+      background: #fef2f2;
+      border-color: #dc2626;
+    }
+
+    #ar-game-root[data-theme="v2"] input {
+      background: #ffffff !important;
+      border-color: #c7bfa9 !important;
+      color: #132a24 !important;
+    }
+
+    #ar-game-root[data-theme="v2"] input::placeholder {
+      color: #6b7c75 !important;
+    }
+
+    #ar-game-root[data-theme="v2"] .text-white {
+      color: #132a24;
+    }
+    #ar-game-root[data-theme="v2"] .text-slate-100,
+    #ar-game-root[data-theme="v2"] .text-slate-200,
+    #ar-game-root[data-theme="v2"] .text-slate-200\/90,
+    #ar-game-root[data-theme="v2"] .text-slate-200\/85 {
+      color: #334b43;
+    }
+    #ar-game-root[data-theme="v2"] .text-slate-300,
+    #ar-game-root[data-theme="v2"] .text-slate-400 {
+      color: #4d635b;
+    }
+    #ar-game-root[data-theme="v2"] .text-sky-100,
+    #ar-game-root[data-theme="v2"] .text-sky-200,
+    #ar-game-root[data-theme="v2"] .text-sky-300 {
+      color: #0b5e86;
+    }
+    #ar-game-root[data-theme="v2"] .text-emerald-200,
+    #ar-game-root[data-theme="v2"] .text-emerald-300 {
+      color: #08694e;
+    }
+    #ar-game-root[data-theme="v2"] .text-amber-100,
+    #ar-game-root[data-theme="v2"] .text-amber-200,
+    #ar-game-root[data-theme="v2"] .text-amber-300 {
+      color: #9a5804;
+    }
+    #ar-game-root[data-theme="v2"] .text-rose-100,
+    #ar-game-root[data-theme="v2"] .text-rose-200,
+    #ar-game-root[data-theme="v2"] .text-rose-300,
+    #ar-game-root[data-theme="v2"] .text-rose-400 {
+      color: #b91c1c;
+    }
+    #ar-game-root[data-theme="v2"] .text-orange-200,
+    #ar-game-root[data-theme="v2"] .text-orange-300 {
+      color: #9a3412;
+    }
+    #ar-game-root[data-theme="v2"] .text-purple-200 {
+      color: #6d28d9;
+    }
+
+    #ar-game-root[data-theme="v2"] .bg-slate-900\/55,
+    #ar-game-root[data-theme="v2"] .bg-slate-900\/50,
+    #ar-game-root[data-theme="v2"] .bg-slate-900\/60,
+    #ar-game-root[data-theme="v2"] .bg-slate-950\/40,
+    #ar-game-root[data-theme="v2"] .bg-slate-950\/20 {
+      background: rgba(235, 229, 215, 0.82);
+    }
+
+    #ar-game-root[data-theme="v2"] .bg-white\/5,
+    #ar-game-root[data-theme="v2"] .bg-white\/10 {
+      background: rgba(19, 42, 36, 0.05);
+      border-color: rgba(19, 42, 36, 0.14);
+    }
+
+    #ar-game-root[data-theme="v2"] .border-white\/15,
+    #ar-game-root[data-theme="v2"] .border-white\/10,
+    #ar-game-root[data-theme="v2"] .border-white\/20 {
+      border-color: rgba(19, 42, 36, 0.16);
+    }
+
+    #ar-game-root[data-theme="v2"] #btnToGuide,
+    #ar-game-root[data-theme="v2"] #btnStartPlay,
+    #ar-game-root[data-theme="v2"] #btnNextPlayer {
+      background: #0d7a5f !important;
+      color: #ffffff !important;
+      border: 1.5px solid #095c47;
+      box-shadow: 0 10px 22px -6px rgba(13, 122, 95, 0.42);
+    }
+    #ar-game-root[data-theme="v2"] #btnToGuide:hover,
+    #ar-game-root[data-theme="v2"] #btnStartPlay:hover,
+    #ar-game-root[data-theme="v2"] #btnNextPlayer:hover {
+      background: #095c47 !important;
+    }
+
+    #ar-game-root[data-theme="v2"] #leaderboardModal {
+      background: rgba(19, 42, 36, 0.52);
+    }
+
+    #ar-game-root[data-theme="v2"] #p1DoneOverlay,
+    #ar-game-root[data-theme="v2"] #p2DoneOverlay {
+      background: rgba(255, 253, 248, 0.92);
+    }
+
+    #ar-game-root[data-theme="v2"] .glass-pill:hover,
+    #ar-game-root[data-theme="v2"] .versus-card:hover {
+      background: #fff4df;
+      border-color: #0d7a5f;
+    }
+
+    #ar-game-root[data-theme="v2"] #btnRefreshOnline,
+    #ar-game-root[data-theme="v2"] #btnCloseLeaderboard {
+      background: #eae2d2;
+      border: 1.5px solid #c7bfa9;
+      color: #132a24;
+    }
+
+    #ar-game-root[data-theme="v2"] .divide-white\/10 > :not([hidden]) ~ :not([hidden]) {
+      border-color: rgba(19, 42, 36, 0.14);
+    }
+
+    #ar-game-root[data-theme="v2"] thead.bg-white\/10 {
+      background: #eae2d2;
+      color: #132a24;
+    }
+
+    #ar-game-root[data-theme="v2"] .theme-switch-btn[data-pick-theme="v2"],
+    #ar-game-root:not([data-theme="v2"]) .theme-switch-btn[data-pick-theme="v1"] {
+      background: #0d7a5f;
+      color: #ffffff;
+      border-color: #34d399;
+    }
   </style>
 </head>
 <body>
@@ -212,6 +459,9 @@
       </div>
 
       <div class="ml-auto flex flex-wrap items-center justify-end gap-1.5 pointer-events-auto">
+        <button id="toggleThemeBtn" type="button" class="glass-pill px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold text-amber-200 hover:bg-white/20 transition cursor-pointer">
+          🎨 Tampilan 1
+        </button>
         <span id="controlModeBadge" class="glass-pill px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold text-sky-200">
           Mode: Siap
         </span>
@@ -240,6 +490,16 @@
         <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed mb-2.5">
           10 soal/pemain • Skor +100/benar • Timer & Analisa Peringkat
         </p>
+
+        <!-- Sakelar Cepat Pilih Tampilan Desain -->
+        <div class="inline-flex items-center gap-1 p-1 rounded-full bg-white/10 border border-white/15 mb-3">
+          <button type="button" data-pick-theme="v1" class="theme-switch-btn px-3 py-1 rounded-full text-[11px] font-bold border border-transparent cursor-pointer transition">
+            🌙 Tampilan 1 (AR Gelap)
+          </button>
+          <button type="button" data-pick-theme="v2" class="theme-switch-btn px-3 py-1 rounded-full text-[11px] font-bold border border-transparent text-slate-200 cursor-pointer transition">
+            ☀️ Tampilan 2 (Studio Kelas)
+          </button>
+        </div>
 
         <!-- Peringkat 1-3 Live di Layar Awal -->
         <div id="startTop3Strip" class="hidden rounded-2xl bg-amber-400/10 border border-amber-300/35 px-3 py-2 mb-3 text-left">
@@ -856,6 +1116,9 @@
       const DEFAULT_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyKWt-Cqqnb2S_Mn4b5IShKOFu1heBLbFRNi9O49GPCHLbiYWFD88eWvLif2FTXDNBoow/exec';
       const STORAGE_RECORDS_KEY = 'ar_antikorupsi_records_v1';
       const STORAGE_SHEETS_URL_KEY = 'ar_antikorupsi_sheets_url_v1';
+      const STORAGE_THEME_KEY = 'ar_antikorupsi_theme_v1';
+      const toggleThemeBtn = document.getElementById('toggleThemeBtn');
+      const themeMetaEl = document.querySelector('meta[name="theme-color"]');
 
       const videoEl = document.getElementById('webcam');
       const canvasEl = document.getElementById('arCanvas');
@@ -3471,6 +3734,37 @@
             <span class="shrink-0 font-extrabold text-emerald-300">${Number(r.score || 0)} <span class="text-sky-300 font-normal">(${escapeHtml(safeDurationText(r))})</span></span>
           </div>
         `).join('');
+      }
+
+      function applyTheme(theme) {
+        const next = theme === 'v2' ? 'v2' : 'v1';
+        gameRootEl.setAttribute('data-theme', next);
+        if (toggleThemeBtn) {
+          toggleThemeBtn.textContent = next === 'v2' ? '🎨 Tampilan 2' : '🎨 Tampilan 1';
+        }
+        if (themeMetaEl) {
+          themeMetaEl.setAttribute('content', next === 'v2' ? '#f5f0e6' : '#0f3d3e');
+        }
+        try { localStorage.setItem(STORAGE_THEME_KEY, next); } catch (_) {}
+      }
+
+      if (toggleThemeBtn) {
+        toggleThemeBtn.addEventListener('click', () => {
+          const cur = gameRootEl.getAttribute('data-theme') === 'v2' ? 'v2' : 'v1';
+          applyTheme(cur === 'v2' ? 'v1' : 'v2');
+        });
+      }
+
+      document.querySelectorAll('[data-pick-theme]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyTheme(btn.dataset.pickTheme);
+        });
+      });
+
+      try {
+        applyTheme(localStorage.getItem(STORAGE_THEME_KEY) || 'v1');
+      } catch (_) {
+        applyTheme('v1');
       }
 
       // Initialize mode cards, top 3 strip, and independent render loop
