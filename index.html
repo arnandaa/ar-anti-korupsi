@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Petualangan AR Anti Korupsi — Pendidikan Pancasila SD Kelas 4–6</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2310b981'/><path d='M18 33l10 10 18-20' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+    #ar-game-root {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #0f3d3e 0%, #071923 55%, #030b12 100%);
+      color: #f8fafc;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #ar-game-root * {
+      box-sizing: border-box;
+    }
+
+    #ar-game-root input,
+    #ar-game-root textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    #webcam {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    #webcam.active {
+      opacity: 1;
+    }
+
+    .video-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: linear-gradient(180deg, rgba(4, 15, 24, 0.62) 0%, rgba(4, 15, 24, 0.25) 45%, rgba(4, 15, 24, 0.72) 100%);
+      pointer-events: none;
+    }
+
+    #arCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .glass-pill {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .flashcard-25d {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.38),
+        0 4px 0 rgba(255, 255, 255, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transform-style: preserve-3d;
+      transform: perspective(1000px) rotateX(7deg) translateZ(0);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .flashcard-25d.hovered {
+      border-color: #facc15;
+      background: linear-gradient(145deg, rgba(250, 204, 21, 0.24), rgba(255, 255, 255, 0.12));
+      transform: perspective(1000px) rotateX(0deg) translateY(-6px) scale(1.04);
+      box-shadow: 0 20px 36px rgba(250, 204, 21, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .flashcard-25d.grabbed {
+      position: fixed !important;
+      z-index: 45 !important;
+      cursor: grabbing;
+      border-color: #22c55e;
+      background: linear-gradient(145deg, rgba(34, 197, 94, 0.34), rgba(15, 23, 42, 0.72));
+      transform: rotateZ(-1.5deg) scale(1.05);
+      box-shadow: 0 26px 48px rgba(34, 197, 94, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      transition: none;
+    }
+
+    .drop-zone {
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 2.5px dashed rgba(148, 163, 184, 0.55);
+      transition: all 0.2s ease;
+    }
+
+    .drop-zone.active {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.22);
+      transform: scale(1.02);
+      box-shadow: 0 0 32px rgba(34, 197, 94, 0.32);
+    }
+
+    .drop-zone.wrong {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.24);
+    }
+
+    .floating-cta {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+  </style>
+</head>
+<body>
+  <div id="ar-game-root">
+    <!-- Live Webcam Feed -->
+    <video id="webcam" playsinline autoplay muted></video>
+    <div class="video-scrim"></div>
+
+    <!-- Top Status Bar (Camera / Missing Hand / Mode Toggle) -->
+    <div id="topStatusOverlay" class="fixed top-3 left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
+      <div id="handAlertBadge" class="hidden pointer-events-auto items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/90 text-slate-950 text-xs sm:text-sm font-bold shadow-lg">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
+        <span>Mencari tangan Anda...</span>
+      </div>
+
+      <div class="ml-auto flex items-center gap-2 pointer-events-auto">
+        <span id="controlModeBadge" class="glass-pill px-3 py-1.5 rounded-full text-xs font-semibold text-sky-200">
+          Mode: Siap Memulai
+        </span>
+        <button id="toggleAudioBtn" type="button" class="glass-pill px-3 py-1.5 rounded-full text-xs font-semibold text-emerald-200 hover:bg-white/20 transition cursor-pointer flex items-center gap-1.5">
+          <span id="audioIcon">🔊</span>
+          <span id="audioLabel">Suara: ON</span>
+        </button>
+        <button id="toggleFallbackBtn" type="button" class="hidden glass-pill px-3 py-1.5 rounded-full text-xs font-semibold text-white hover:bg-white/20 transition cursor-pointer">
+          Pakai Mouse/Sentuh
+        </button>
+      </div>
+    </div>
+
+    <!-- SCREEN 1: Layar Awal -->
+    <section id="startScreen" class="relative z-20 w-full h-full flex items-center justify-center p-4 overflow-y-auto">
+      <div class="glass-panel max-w-xl w-full rounded-3xl p-5 sm:p-8 text-center my-auto">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-xs font-bold mb-3">
+          Pendidikan Pancasila • SD Kelas 4–6
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
+          Petualangan AR Anti Korupsi
+        </h1>
+        <p class="text-xs sm:text-base text-slate-200/90 leading-relaxed mb-4">
+          Uji 9 Nilai Antikorupsi lewat kebiasaan nyata di sekolah! Setiap pemain mendapat 10 soal acak beserta catatan skor & waktu penyelesaian.
+        </p>
+
+        <div class="grid grid-cols-3 gap-2 text-left mb-4">
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-2.5 sm:p-3">
+            <div class="text-xs text-sky-300 font-bold">10 Soal / Orang</div>
+            <div class="text-[11px] text-slate-200 mt-0.5">Acak dari 30 bank soal</div>
+          </div>
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-2.5 sm:p-3">
+            <div class="text-xs text-emerald-300 font-bold">+100 Poin</div>
+            <div class="text-[11px] text-slate-200 mt-0.5">Skor & timer dicatat</div>
+          </div>
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-2.5 sm:p-3">
+            <div class="text-xs text-amber-300 font-bold">AR / Mouse</div>
+            <div class="text-[11px] text-slate-200 mt-0.5">Cubit atau klik & seret</div>
+          </div>
+        </div>
+
+        <!-- Identitas Pemain -->
+        <div class="rounded-2xl bg-slate-900/55 border border-white/15 p-3.5 sm:p-4 text-left mb-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="sm:col-span-2">
+              <label for="playerNameInput" class="block text-xs font-bold text-slate-200 mb-1">
+                Nama Pemain <span class="text-rose-400">*</span>
+              </label>
+              <input id="playerNameInput" type="text" maxlength="40" placeholder="Contoh: Raka Pratama" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white placeholder-slate-400 text-sm font-semibold focus:outline-none focus:border-sky-400 focus:bg-white/15" />
+            </div>
+            <div>
+              <label for="playerClassInput" class="block text-xs font-bold text-slate-200 mb-1">
+                Kelas (Opsional)
+              </label>
+              <input id="playerClassInput" type="text" maxlength="16" placeholder="Contoh: 5A" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/25 text-white placeholder-slate-400 text-sm font-semibold focus:outline-none focus:border-sky-400 focus:bg-white/15" />
+            </div>
+          </div>
+          <p id="playerFormError" class="hidden text-xs font-bold text-rose-300 mt-2">
+            Mohon isi Nama Pemain minimal 2 huruf sebelum memulai.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+          <button id="btnToGuide" type="button" class="w-full sm:w-auto px-9 py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-400 hover:to-emerald-400 text-white font-extrabold text-base sm:text-lg shadow-xl shadow-emerald-950/50 transition transform hover:scale-[1.02] active:scale-95 cursor-pointer">
+            Mulai
+          </button>
+          <button id="btnOpenLeaderboardStart" type="button" class="w-full sm:w-auto px-5 py-3.5 rounded-2xl glass-pill hover:bg-white/20 text-amber-200 font-bold text-sm sm:text-base transition cursor-pointer">
+            🏆 Papan Skor Kelas
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: Halaman Petunjuk -->
+    <section id="guideScreen" class="hidden relative z-20 w-full h-full flex items-center justify-center p-4">
+      <div class="glass-panel max-w-2xl w-full rounded-3xl p-6 sm:p-8 text-center">
+        <h2 class="text-xl sm:text-3xl font-extrabold text-white mb-2">Cara Bermain AR</h2>
+        <p id="cameraNotice" class="text-xs sm:text-sm text-sky-200 mb-5">
+          Mengaktifkan kamera dan sensor tangan MediaPipe...
+        </p>
+
+        <div class="grid sm:grid-cols-3 gap-3 text-left mb-7">
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-4">
+            <div class="w-8 h-8 rounded-full bg-sky-500/30 border border-sky-300 flex items-center justify-center font-extrabold text-sky-200 mb-2">1</div>
+            <h3 class="font-bold text-sm text-white">Arahkan Telunjuk</h3>
+            <p class="text-xs text-slate-200/85 mt-1">Ujung jari telunjuk menjadi kursor biru. Saat menyentuh kartu, kursor berubah kuning putus-putus.</p>
+          </div>
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-4">
+            <div class="w-8 h-8 rounded-full bg-emerald-500/30 border border-emerald-300 flex items-center justify-center font-extrabold text-emerald-200 mb-2">2</div>
+            <h3 class="font-bold text-sm text-white">Cubit untuk Ambil</h3>
+            <p class="text-xs text-slate-200/85 mt-1">Tempelkan ibu jari & telunjuk (mencubit) untuk mengambil kartu atau menekan tombol. Kursor menjadi hijau.</p>
+          </div>
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-4">
+            <div class="w-8 h-8 rounded-full bg-amber-500/30 border border-amber-300 flex items-center justify-center font-extrabold text-amber-200 mb-2">3</div>
+            <h3 class="font-bold text-sm text-white">Lepas di Bawah</h3>
+            <p class="text-xs text-slate-200/85 mt-1">Bawa kartu ke kotak jawaban di bawah lalu rentangkan jari untuk melepas. Mouse/sentuh juga selalu aktif!</p>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center gap-3">
+          <button id="btnStartPlay" type="button" data-ar-target="start-play" class="floating-cta px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-slate-950 font-extrabold text-base sm:text-lg shadow-2xl shadow-emerald-900/60 border-2 border-emerald-200/70 transition cursor-pointer">
+            Mulai Permainan!
+          </button>
+          <span class="text-[11px] text-slate-300">Bisa dicubit dengan jari di depan kamera atau diklik langsung</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: Area Bermain -->
+    <main id="gameScreen" class="hidden relative z-20 w-full h-full flex flex-col justify-between px-3 sm:px-6 pt-14 pb-4 sm:pb-6">
+      <!-- Top HUD & Question -->
+      <div class="max-w-4xl w-full mx-auto space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <div id="playerHudBadge" class="glass-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold text-white">
+              👤 Pemain
+            </div>
+            <div class="glass-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold text-white">
+              Soal <span id="questionCounter" class="text-sky-300">1</span> / 10
+            </div>
+            <div id="valueBadge" class="glass-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold text-emerald-300">
+              Nilai: Jujur
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <div class="glass-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold text-sky-200 tabular-nums">
+              ⏱️ <span id="timerDisplay">00:00</span>
+            </div>
+            <div class="glass-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold text-amber-300">
+              Skor: <span id="scoreDisplay">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl sm:rounded-3xl px-4 py-3.5 sm:px-6 sm:py-5">
+          <p id="questionText" class="text-sm sm:text-lg md:text-xl font-bold text-white leading-snug text-center"></p>
+        </div>
+      </div>
+
+      <!-- Center: 2.5D Flashcards -->
+      <div id="cardsContainer" class="flashcard-stage relative z-30 max-w-4xl w-full mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5 items-stretch my-2"></div>
+
+      <!-- Bottom: Answer Drop Zone -->
+      <div class="relative z-10 max-w-2xl w-full mx-auto">
+        <div id="dropZone" class="drop-zone rounded-2xl sm:rounded-3xl h-24 sm:h-28 flex flex-col items-center justify-center px-4 text-center">
+          <span id="dropZoneTitle" class="text-sm sm:text-base font-extrabold text-slate-100">
+            Area Jawaban: Letakkan Kartu Pilihanmu di Sini
+          </span>
+          <span id="dropZoneHint" class="text-[11px] sm:text-xs text-slate-300 mt-1">
+            Cubit/seret kartu jawaban benar ke kotak ini lalu lepaskan
+          </span>
+        </div>
+      </div>
+
+      <!-- Feedback Toast Overlay -->
+      <div id="feedbackBanner" class="hidden fixed inset-x-4 bottom-32 sm:bottom-36 z-40 max-w-lg mx-auto glass-panel rounded-2xl px-5 py-3.5 text-center border-2">
+        <div id="feedbackTitle" class="font-extrabold text-base sm:text-lg"></div>
+        <div id="feedbackDetail" class="text-xs sm:text-sm text-slate-100 mt-0.5"></div>
+      </div>
+    </main>
+
+    <!-- SCREEN 4: Permainan Selesai & Analisa Per Pemain -->
+    <section id="endScreen" class="hidden relative z-20 w-full h-full flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      <div class="glass-panel max-w-3xl w-full rounded-3xl p-5 sm:p-7 text-center my-auto max-h-[92dvh] overflow-y-auto">
+        <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-emerald-500/20 border border-emerald-300/40 text-emerald-200 text-xs font-bold mb-2">
+          <span id="endPlayerBadge">Hasil Pemain</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Permainan selesai</h2>
+        <p id="endRankText" class="text-sm sm:text-base font-semibold text-amber-300 mt-1 mb-4"></p>
+
+        <!-- 4 Metrik Utama Pemain -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4 text-left">
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-3">
+            <div class="text-[11px] uppercase tracking-wider text-slate-300 font-bold">Total Skor</div>
+            <div id="finalScoreText" class="text-2xl sm:text-3xl font-extrabold text-emerald-300 mt-0.5">0</div>
+          </div>
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-3">
+            <div class="text-[11px] uppercase tracking-wider text-slate-300 font-bold">Benar / Salah</div>
+            <div class="text-xl sm:text-2xl font-extrabold mt-0.5">
+              <span id="finalCorrectText" class="text-emerald-300">0</span>
+              <span class="text-slate-400 text-base">/</span>
+              <span id="finalWrongText" class="text-rose-300">0</span>
+            </div>
+            <div id="finalAccuracyText" class="text-[11px] text-slate-300">Akurasi 0%</div>
+          </div>
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-3">
+            <div class="text-[11px] uppercase tracking-wider text-slate-300 font-bold">Waktu Total</div>
+            <div id="finalDurationText" class="text-xl sm:text-2xl font-extrabold text-sky-300 mt-0.5 tabular-nums">00:00</div>
+            <div id="finalAvgTimeText" class="text-[11px] text-slate-300">0 dtk/soal</div>
+          </div>
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-3">
+            <div class="text-[11px] uppercase tracking-wider text-slate-300 font-bold">Sinkronisasi</div>
+            <div id="syncStatusText" class="text-xs sm:text-sm font-bold text-amber-200 mt-1">Tersimpan Lokal</div>
+            <button id="btnRetrySync" type="button" class="hidden mt-1 text-[11px] underline text-sky-300 hover:text-sky-200 cursor-pointer">
+              Kirim Ulang
+            </button>
+          </div>
+        </div>
+
+        <!-- Analisa Nilai Antikorupsi & Review Jawaban Salah -->
+        <div class="rounded-2xl bg-slate-900/50 border border-white/15 p-4 text-left mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 class="text-xs sm:text-sm font-extrabold text-white">Analisa Penguasaan Nilai Antikorupsi</h3>
+            <button id="btnToggleWrongReview" type="button" class="hidden text-xs font-bold text-amber-300 hover:text-amber-200 underline cursor-pointer">
+              Lihat Pembahasan Salah
+            </button>
+          </div>
+          <div id="valueBreakdownList" class="flex flex-wrap gap-1.5"></div>
+          <div id="wrongReviewPanel" class="hidden mt-3 pt-3 border-t border-white/15 space-y-2 max-h-44 overflow-y-auto"></div>
+        </div>
+
+        <!-- Mini Leaderboard Top 5 -->
+        <div class="rounded-2xl bg-slate-900/50 border border-white/15 p-4 text-left mb-5">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="text-xs sm:text-sm font-extrabold text-white">🏆 Papan Peringkat Sementara (Top 5)</h3>
+            <button id="btnOpenLeaderboardEnd" type="button" class="text-xs font-bold text-sky-300 hover:text-sky-200 underline cursor-pointer">
+              Lihat Semua & Rekap Guru
+            </button>
+          </div>
+          <div id="endLeaderboardPreview" class="space-y-1.5 text-xs"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+          <button id="btnNextPlayer" type="button" class="w-full sm:w-auto px-7 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-400 hover:to-emerald-400 text-white font-extrabold text-sm sm:text-base shadow-xl transition transform hover:scale-[1.02] cursor-pointer">
+            👤 Pemain Berikutnya
+          </button>
+          <button id="btnPlayAgain" type="button" class="w-full sm:w-auto px-6 py-3 rounded-2xl glass-pill hover:bg-white/20 text-white font-bold text-sm sm:text-base transition cursor-pointer">
+            🔄 Main Lagi (Pemain Sama)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL: Papan Skor & Analisa Kelas (Guru + Online Google Sheets) -->
+    <div id="leaderboardModal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+      <div class="glass-panel max-w-4xl w-full rounded-3xl p-4 sm:p-6 max-h-[92dvh] flex flex-col">
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-white/15">
+          <div>
+            <h2 class="text-lg sm:text-2xl font-extrabold text-white">🏆 Papan Skor & Analisa Pemain</h2>
+            <p id="leaderboardSourceLabel" class="text-xs text-sky-200 mt-0.5">Sumber: Penyimpanan Lokal Perangkat</p>
+          </div>
+          <button id="btnCloseLeaderboard" type="button" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold cursor-pointer">
+            Tutup ✕
+          </button>
+        </div>
+
+        <!-- Ringkasan Analisa Kelas -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 my-3 text-left">
+          <div class="rounded-xl bg-white/10 border border-white/15 p-2.5">
+            <div class="text-[11px] text-slate-300">Jumlah Pemain</div>
+            <div id="statTotalPlayers" class="text-lg font-extrabold text-white">0</div>
+          </div>
+          <div class="rounded-xl bg-white/10 border border-white/15 p-2.5">
+            <div class="text-[11px] text-slate-300">Rata-rata Skor</div>
+            <div id="statAvgScore" class="text-lg font-extrabold text-emerald-300">0</div>
+          </div>
+          <div class="rounded-xl bg-white/10 border border-white/15 p-2.5">
+            <div class="text-[11px] text-slate-300">Rata-rata Waktu</div>
+            <div id="statAvgDuration" class="text-lg font-extrabold text-sky-300">00:00</div>
+          </div>
+          <div class="rounded-xl bg-white/10 border border-white/15 p-2.5">
+            <div class="text-[11px] text-slate-300">Nilai Perlu Dilatih</div>
+            <div id="statWeakestValue" class="text-sm font-extrabold text-amber-300 truncate">-</div>
+          </div>
+        </div>
+
+        <!-- Pengaturan URL Google Sheets -->
+        <div class="rounded-2xl bg-slate-900/60 border border-white/15 p-3 mb-3">
+          <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+            <label for="sheetsUrlInput" class="text-xs font-bold text-emerald-200 shrink-0">Link Google Sheets Web App:</label>
+            <input id="sheetsUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-1.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-xs focus:outline-none focus:border-emerald-400" />
+            <button id="btnSaveSheetsUrl" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer shrink-0">
+              Simpan & Sinkron
+            </button>
+          </div>
+          <p id="sheetsConfigStatus" class="text-[11px] text-slate-300 mt-1.5">
+            Tempel URL Web App Google Apps Script agar skor semua HP terkumpul online otomatis.
+          </p>
+        </div>
+
+        <!-- Tabel Skor -->
+        <div class="flex-1 overflow-auto rounded-2xl border border-white/15 bg-slate-950/40">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-white/10 text-slate-200 sticky top-0">
+              <tr>
+                <th class="py-2.5 px-3 font-bold">#</th>
+                <th class="py-2.5 px-3 font-bold">Nama</th>
+                <th class="py-2.5 px-3 font-bold">Kelas</th>
+                <th class="py-2.5 px-3 font-bold">Skor</th>
+                <th class="py-2.5 px-3 font-bold">Benar</th>
+                <th class="py-2.5 px-3 font-bold">Salah</th>
+                <th class="py-2.5 px-3 font-bold">Waktu</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardTableBody" class="divide-y divide-white/10 text-slate-100"></tbody>
+          </table>
+        </div>
+
+        <!-- Tombol Aksi Modal -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 mt-3 border-t border-white/15">
+          <div class="flex flex-wrap gap-2">
+            <button id="btnExportCsv" type="button" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-bold text-xs cursor-pointer">
+              📥 Download CSV (Excel)
+            </button>
+            <button id="btnRefreshOnline" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs cursor-pointer">
+              🔄 Refresh Data
+            </button>
+          </div>
+          <button id="btnClearLocalHistory" type="button" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/40 border border-rose-400/40 text-rose-200 font-bold text-xs cursor-pointer">
+            🗑️ Hapus Riwayat Lokal
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AR Hand & Cursor Overlay Canvas -->
+    <canvas id="arCanvas"></canvas>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================
+      // 1. BANK SOAL (30 SOAL PENDIDIKAN PANCASILA SD KELAS 4-6)
+      // =========================================================
+      const QUESTION_BANK = [
+        {
+          value: "Jujur",
+          q: "Di kantin kejujuran sekolah tidak ada penjaga. Saat mengambil 2 kue seharga Rp2.000, sikap anak antikorupsi adalah...",
+          options: ["Bayar pas Rp2.000 ke kotak", "Bayar Rp1.000 saja", "Ambil diam-diam tanpa bayar"],
+          correct: 0,
+          note: "Membayar sesuai harga meski tidak diawasi melatih kejujuran."
+        },
+        {
+          value: "Jujur",
+          q: "Lengkapi kalimat: Saat ulangan di kelas, aku mengerjakan dengan kemampuanku sendiri dan tidak ____ jawaban teman.",
+          options: ["menyontek", "membaca", "menghafal"],
+          correct: 0,
+          note: "Tidak menyontek adalah langkah awal menolak budaya curang."
+        },
+        {
+          value: "Tanggung Jawab",
+          q: "Kamu ditunjuk sebagai bendahara kelas. Saat teman meminta meminjam uang kas untuk jajan, sikapmu adalah...",
+          options: ["Menolak karena bukan hak kita", "Meminjamkan asal diam-diam", "Membagi rata untuk jajan"],
+          correct: 0,
+          note: "Uang kas adalah amanah bersama, tidak boleh disalahgunakan."
+        },
+        {
+          value: "Disiplin",
+          q: "Lengkapi kalimat: Meski terburu-buru saat jam istirahat, siswa yang disiplin tetap mau ____ dengan tertib di kantin.",
+          options: ["mengantre", "menyerobot", "mendorong"],
+          correct: 0,
+          note: "Mau mengantre menghormati hak teman lain yang datang lebih dulu."
+        },
+        {
+          value: "Jujur",
+          q: "Raka menemukan uang Rp10.000 terjatuh di halaman sekolah. Tindakan yang mencerminkan perilaku antikorupsi adalah...",
+          options: ["Serahkan ke guru piket", "Dipakai membeli mainan", "Disimpan untuk diri sendiri"],
+          correct: 0,
+          note: "Mengembalikan barang temuan membiasakan tidak mengambil hak orang lain."
+        },
+        {
+          value: "Berani",
+          q: "Saat kamu mencatat siswa terlambat, teman dekatmu memberi permen agar namanya tidak dicatat. Sikapmu adalah...",
+          options: ["Tolak permen & tetap catat", "Terima permennya saja", "Hapus namanya diam-diam"],
+          correct: 0,
+          note: "Menolak hadiah agar aturan dilanggar berarti berani menolak suap."
+        },
+        {
+          value: "Adil",
+          q: "Sebagai ketua kelompok, pembagian tugas proyek PPKn yang mencerminkan sikap adil adalah...",
+          options: ["Membagi tugas secara merata", "Beri tugas berat ke 1 anak", "Bebaskan sahabat dari tugas"],
+          correct: 0,
+          note: "Adil berarti membagi peran sesuai porsi tanpa pilih kasih."
+        },
+        {
+          value: "Mandiri",
+          q: "Lengkapi kalimat: Sikap mandiri berarti mengerjakan PR sendiri di rumah tanpa meminta orang lain ____ seluruhnya.",
+          options: ["mengerjakannya", "menjelaskannya", "memeriksanya"],
+          correct: 0,
+          note: "Mandiri membuat kita percaya diri dengan hasil usaha sendiri."
+        },
+        {
+          value: "Tanggung Jawab",
+          q: "Tidak sengaja kamu menyenggol pot bunga kelas hingga pecah saat bermain. Sikap bertanggung jawab adalah...",
+          options: ["Mengaku ke guru & bersihkan", "Menuduh teman di dekatmu", "Pura-pura tidak tahu"],
+          correct: 0,
+          note: "Berani mengakui kesalahan dan memperbaikinya adalah ciri anak amanah."
+        },
+        {
+          value: "Peduli",
+          q: "Melihat keran air di toilet sekolah dibiarkan menyala terus, sikap peduli terhadap fasilitas bersama adalah...",
+          options: ["Segera menutup keran air", "Membiarkannya mengalir", "Menunggu petugas sekolah"],
+          correct: 0,
+          note: "Menjaga fasilitas umum mencegah pemborosan milik bersama."
+        },
+        {
+          value: "Sederhana",
+          q: "Lengkapi kalimat: Membeli alat tulis sesuai kebutuhan dan tidak pamer barang mewah adalah ciri hidup ____.",
+          options: ["sederhana", "boros", "serakah"],
+          correct: 0,
+          note: "Hidup sederhana menjauhkan kita dari sifat serakah."
+        },
+        {
+          value: "Kerja Keras",
+          q: "Untuk memenangkan lomba kebersihan antarkelas secara terhormat, langkah yang tepat adalah...",
+          options: ["Gotong royong bersihkan kelas", "Merusak hiasan kelas lain", "Memberi hadiah ke juri"],
+          correct: 0,
+          note: "Prestasi sejati diraih dengan kerja keras, bukan menyuap juri."
+        },
+        {
+          value: "Jujur",
+          q: "Ibu memberimu Rp20.000 untuk membeli buku seharga Rp15.000. Uang kembalian Rp5.000 sebaiknya...",
+          options: ["Dikembalikan ke Ibu semua", "Disimpan tanpa izin Ibu", "Dibelikan jajan diam-diam"],
+          correct: 0,
+          note: "Mengembalikan uang kembalian melatih kejujuran sejak dari rumah."
+        },
+        {
+          value: "Berani",
+          q: "Lengkapi kalimat: Jika melihat teman mencoret tembok sekolah, kita harus ____ mengingatkan dengan sopan.",
+          options: ["berani", "takut", "ikut"],
+          correct: 0,
+          note: "Keberanian mengingatkan hal keliru menjaga lingkungan tetap bersih."
+        },
+        {
+          value: "Disiplin",
+          q: "Hari ini giliranmu piket kelas, tetapi teman mengajak langsung pulang bermain. Sikapmu adalah...",
+          options: ["Selesaikan piket baru pulang", "Ikut pulang diam-diam", "Menyuruh adik kelas piket"],
+          correct: 0,
+          note: "Menunaikan jadwal piket menumbuhkan disiplin dan rasa tanggung jawab."
+        },
+        {
+          value: "Adil",
+          q: "Lengkapi kalimat: Menilai pemenang lomba di sekolah harus dilakukan secara ____ tanpa memihak teman akrab.",
+          options: ["adil", "curang", "pilih kasih"],
+          correct: 0,
+          note: "Keputusan yang adil membuat semua peserta percaya pada aturan."
+        },
+        {
+          value: "Jujur",
+          q: "Saat pelajaran terasa sulit, sikap jujur yang mencerminkan pelajar antikorupsi adalah...",
+          options: ["Tetap ikut & bertanya ke guru", "Pura-pura sakit ke UKS", "Berlama-lama di toilet"],
+          correct: 0,
+          note: "Tidak mencari alasan palsu untuk kabur dari kewajiban belajar."
+        },
+        {
+          value: "Tanggung Jawab",
+          q: "Kamu meminjam buku cerita dari perpustakaan sekolah dengan batas waktu 7 hari. Sikap amanahmu adalah...",
+          options: ["Jaga & kembalikan tepat waktu", "Simpan di rumah selamanya", "Pinjamkan ke orang lain"],
+          correct: 0,
+          note: "Mengembalikan buku tepat waktu agar teman lain juga bisa membacanya."
+        },
+        {
+          value: "Peduli",
+          q: "Lengkapi kalimat: Saat melihat kotak pensil teman tertinggal di laci, sikap peduli adalah segera ____ kepada pemiliknya.",
+          options: ["mengembalikannya", "menyembunyikannya", "membawanya pulang"],
+          correct: 0,
+          note: "Peduli menjaga barang teman sama pentingnya dengan menjaga barang sendiri."
+        },
+        {
+          value: "Kerja Keras",
+          q: "Lengkapi kalimat: Nilai ujian yang membanggakan hanya bisa diraih lewat ____ belajar, bukan kecurangan.",
+          options: ["kerja keras", "contekan", "suap"],
+          correct: 0,
+          note: "Usaha belajar yang sungguh-sungguh membentuk kemampuan nyata."
+        },
+        {
+          value: "Sederhana",
+          q: "Agar tidak tergoda mengambil hak orang lain demi membeli barang mahal, kita perlu membiasakan...",
+          options: ["Menabung & hidup hemat", "Selalu meniru barang teman", "Berutang untuk jajan"],
+          correct: 0,
+          note: "Bersyukur dan gemar menabung melatih hidup cukup dan sederhana."
+        },
+        {
+          value: "Mandiri",
+          q: "Pagi hari sebelum berangkat sekolah, contoh perilaku mandiri siswa kelas 4–6 SD adalah...",
+          options: ["Menyiapkan buku sendiri", "Menyuruh adik merapikan tas", "Mengeluh tidak bawa alat"],
+          correct: 0,
+          note: "Mengurus perlengkapan pribadi sendiri melatih kemandirian."
+        },
+        {
+          value: "Jujur",
+          q: "Lengkapi kalimat: Dalam mencatat uang kas kelas, bendahara wajib menulis pemasukan dan pengeluaran secara ____.",
+          options: ["jujur", "dikurangi", "ditambah-tambah"],
+          correct: 0,
+          note: "Catatan keuangan yang jujur mencegah penggelapan sekecil apa pun."
+        },
+        {
+          value: "Berani",
+          q: "Kamu lupa mengerjakan bagianmu pada tugas kelompok. Saat ditanya guru, sikapmu adalah...",
+          options: ["Akui salah & siap perbaiki", "Menyalahkan anggota lain", "Berbohong soal tugas hilang"],
+          correct: 0,
+          note: "Berani jujur atas kekurangan lebih mulia daripada melempar kesalahan."
+        },
+        {
+          value: "Disiplin",
+          q: "Bel masuk sekolah berbunyi pukul 07.00. Kebiasaan disiplin untuk menghindari 'jam karet' adalah...",
+          options: ["Datang sebelum pukul 07.00", "Datang sesuka hati", "Menitip absen ke teman"],
+          correct: 0,
+          note: "Menghargai waktu adalah fondasi disiplin siswa."
+        },
+        {
+          value: "Adil",
+          q: "Wali kelas menitipkan 30 kue untuk 30 siswa. Sebagai petugas pembagi kue, tindakan yang adil adalah...",
+          options: ["Beri 1 kue tiap siswa", "Ambil 3 kue untuk diri sendiri", "Beri lebih ke teman akrab"],
+          correct: 0,
+          note: "Tidak mengambil jatah lebih saat diberi amanah membagi."
+        },
+        {
+          value: "Peduli",
+          q: "Penghapus yang kamu pinjam dari teman tidak sengaja hilang. Sikap peduli dan tanggung jawabmu adalah...",
+          options: ["Minta maaf & menggantinya", "Diam saja pura-pura lupa", "Bilang sudah dikembalikan"],
+          correct: 0,
+          note: "Mengganti barang yang dihilangkan menjaga kepercayaan teman."
+        },
+        {
+          value: "Kerja Keras",
+          q: "Saat mengikuti lomba menggambar poster antikorupsi di sekolah, karya yang terpuji adalah...",
+          options: ["Menggambar ide sendiri", "Menjiplak karya orang lain", "Meminta kakak menggambarnya"],
+          correct: 0,
+          note: "Karya orisinal menghargai proses kerja keras diri sendiri."
+        },
+        {
+          value: "Tanggung Jawab",
+          q: "Lengkapi kalimat: Menjaga meja dan kursi sekolah agar tidak dicoret-coret adalah bentuk ____ kita bersama.",
+          options: ["tanggung jawab", "ketidakpedulian", "keserakahan"],
+          correct: 0,
+          note: "Fasilitas sekolah dibeli dari dana masyarakat dan harus dirawat."
+        },
+        {
+          value: "Jujur",
+          q: "Teman yang membolos meminta kamu menandatangani daftar hadirnya agar dianggap masuk. Sikapmu adalah...",
+          options: ["Menolak karena itu berbohong", "Mengikuti agar dianggap setia", "Minta imbalan uang jajan"],
+          correct: 0,
+          note: "Titip absen adalah bentuk kebohongan yang merusak integritas."
+        }
+      ];
+
+      // =========================================================
+      // 2. KONFIGURASI GOOGLE SHEETS, DOM & STATE
+      // =========================================================
+      // Tempel URL Web App Google Apps Script di sini jika ingin langsung aktif untuk semua siswa di Blogger:
+      const DEFAULT_SHEETS_URL = '';
+      const STORAGE_RECORDS_KEY = 'ar_antikorupsi_records_v1';
+      const STORAGE_SHEETS_URL_KEY = 'ar_antikorupsi_sheets_url_v1';
+
+      const videoEl = document.getElementById('webcam');
+      const canvasEl = document.getElementById('arCanvas');
+      const ctx = canvasEl.getContext('2d');
+
+      const startScreen = document.getElementById('startScreen');
+      const guideScreen = document.getElementById('guideScreen');
+      const gameScreen = document.getElementById('gameScreen');
+      const endScreen = document.getElementById('endScreen');
+
+      const playerNameInput = document.getElementById('playerNameInput');
+      const playerClassInput = document.getElementById('playerClassInput');
+      const playerFormError = document.getElementById('playerFormError');
+      const playerHudBadge = document.getElementById('playerHudBadge');
+      const timerDisplay = document.getElementById('timerDisplay');
+
+      const handAlertBadge = document.getElementById('handAlertBadge');
+      const controlModeBadge = document.getElementById('controlModeBadge');
+      const toggleAudioBtn = document.getElementById('toggleAudioBtn');
+      const audioIcon = document.getElementById('audioIcon');
+      const audioLabel = document.getElementById('audioLabel');
+      const toggleFallbackBtn = document.getElementById('toggleFallbackBtn');
+      const cameraNotice = document.getElementById('cameraNotice');
+
+      const btnToGuide = document.getElementById('btnToGuide');
+      const btnOpenLeaderboardStart = document.getElementById('btnOpenLeaderboardStart');
+      const btnStartPlay = document.getElementById('btnStartPlay');
+      const btnPlayAgain = document.getElementById('btnPlayAgain');
+      const btnNextPlayer = document.getElementById('btnNextPlayer');
+      const btnOpenLeaderboardEnd = document.getElementById('btnOpenLeaderboardEnd');
+
+      const questionCounter = document.getElementById('questionCounter');
+      const valueBadge = document.getElementById('valueBadge');
+      const scoreDisplay = document.getElementById('scoreDisplay');
+      const questionText = document.getElementById('questionText');
+      const cardsContainer = document.getElementById('cardsContainer');
+      const dropZone = document.getElementById('dropZone');
+      const feedbackBanner = document.getElementById('feedbackBanner');
+      const feedbackTitle = document.getElementById('feedbackTitle');
+      const feedbackDetail = document.getElementById('feedbackDetail');
+
+      const endPlayerBadge = document.getElementById('endPlayerBadge');
+      const endRankText = document.getElementById('endRankText');
+      const finalScoreText = document.getElementById('finalScoreText');
+      const finalCorrectText = document.getElementById('finalCorrectText');
+      const finalWrongText = document.getElementById('finalWrongText');
+      const finalAccuracyText = document.getElementById('finalAccuracyText');
+      const finalDurationText = document.getElementById('finalDurationText');
+      const finalAvgTimeText = document.getElementById('finalAvgTimeText');
+      const syncStatusText = document.getElementById('syncStatusText');
+      const btnRetrySync = document.getElementById('btnRetrySync');
+      const valueBreakdownList = document.getElementById('valueBreakdownList');
+      const btnToggleWrongReview = document.getElementById('btnToggleWrongReview');
+      const wrongReviewPanel = document.getElementById('wrongReviewPanel');
+      const endLeaderboardPreview = document.getElementById('endLeaderboardPreview');
+
+      const leaderboardModal = document.getElementById('leaderboardModal');
+      const btnCloseLeaderboard = document.getElementById('btnCloseLeaderboard');
+      const leaderboardSourceLabel = document.getElementById('leaderboardSourceLabel');
+      const statTotalPlayers = document.getElementById('statTotalPlayers');
+      const statAvgScore = document.getElementById('statAvgScore');
+      const statAvgDuration = document.getElementById('statAvgDuration');
+      const statWeakestValue = document.getElementById('statWeakestValue');
+      const sheetsUrlInput = document.getElementById('sheetsUrlInput');
+      const btnSaveSheetsUrl = document.getElementById('btnSaveSheetsUrl');
+      const sheetsConfigStatus = document.getElementById('sheetsConfigStatus');
+      const leaderboardTableBody = document.getElementById('leaderboardTableBody');
+      const btnExportCsv = document.getElementById('btnExportCsv');
+      const btnRefreshOnline = document.getElementById('btnRefreshOnline');
+      const btnClearLocalHistory = document.getElementById('btnClearLocalHistory');
+
+      const HAND_CONNECTIONS = [
+        [0,1],[1,2],[2,3],[3,4],
+        [0,5],[5,6],[6,7],[7,8],
+        [5,9],[9,10],[10,11],[11,12],
+        [9,13],[13,14],[14,15],[15,16],
+        [13,17],[17,18],[18,19],[19,20],
+        [0,17]
+      ];
+
+      const state = {
+        screen: 'start', // 'start' | 'guide' | 'play' | 'end'
+        playerName: '',
+        playerClass: '',
+        sessionQuestions: [],
+        currentIndex: 0,
+        score: 0,
+        correctCount: 0,
+        wrongCount: 0,
+        isLocked: false,
+
+        // Timer (active thinking time, pauses during feedback & hidden tab)
+        activeElapsedMs: 0,
+        timerRunningSince: null,
+        questionStartElapsedMs: 0,
+        timerInterval: null,
+
+        // Per-player analytics
+        valueBreakdown: {},
+        wrongDetails: [],
+        currentRecord: null,
+        cachedRecords: [],
+        confirmClearUntil: 0,
+
+        // Camera & MediaPipe
+        cameraReady: false,
+        forceMouseMode: false,
+        handsInstance: null,
+        isInferring: false,
+        latestLandmarks: null,
+        lastHandSeenAt: 0,
+
+        // Cursor & Pinch
+        cursor: { x: window.innerWidth / 2, y: window.innerHeight / 2, visible: false },
+        isPinching: false,
+        wasPinching: false,
+        cursorStatus: 'missing', // 'normal' | 'hover' | 'grab' | 'missing'
+        missFlashUntil: 0,
+
+        // Held card (shared by AR pinch & Mouse/Touch drag)
+        heldCard: null, // { el, placeholder, source, offsetX, offsetY }
+      };
+
+      // =========================================================
+      // 3. UTILITIES (SHUFFLE, COORDINATE MAPPING, HIT TESTING)
+      // =========================================================
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvasEl.width = Math.floor(window.innerWidth * dpr);
+        canvasEl.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Map normalized MediaPipe coords [0..1] to viewport pixels matching mirrored object-fit: cover
+      function mapLandmarkToScreen(lm) {
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        const vw = videoEl.videoWidth || 1280;
+        const vh = videoEl.videoHeight || 720;
+
+        const videoAspect = vw / vh;
+        const viewAspect = W / H;
+
+        let drawW, drawH, offsetX, offsetY;
+        if (viewAspect > videoAspect) {
+          drawW = W;
+          drawH = W / videoAspect;
+          offsetX = 0;
+          offsetY = (H - drawH) / 2;
+        } else {
+          drawH = H;
+          drawW = H * videoAspect;
+          offsetX = (W - drawW) / 2;
+          offsetY = 0;
+        }
+
+        const mirroredX = 1 - lm.x;
+        return {
+          x: offsetX + mirroredX * drawW,
+          y: offsetY + lm.y * drawH
+        };
+      }
+
+      function pointInRect(x, y, rect, pad = 10) {
+        return (
+          x >= rect.left - pad &&
+          x <= rect.right + pad &&
+          y >= rect.top - pad &&
+          y <= rect.bottom + pad
+        );
+      }
+
+      function isOverDropZone(x, y, cardEl = null) {
+        const dz = dropZone.getBoundingClientRect();
+        if (pointInRect(x, y, dz, 22)) return true;
+        if (!cardEl) return false;
+        const cr = cardEl.getBoundingClientRect();
+        const overlapX = Math.max(0, Math.min(cr.right, dz.right) - Math.max(cr.left, dz.left));
+        const overlapY = Math.max(0, Math.min(cr.bottom, dz.bottom) - Math.max(cr.top, dz.top));
+        return overlapX > 36 && overlapY > 24;
+      }
+
+      // =========================================================
+      // 3B. SELF-CONTAINED WEB AUDIO ENGINE (BGM + SFX)
+      // =========================================================
+      const soundEngine = (() => {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let ctxAudio = null;
+        let masterGain = null;
+        let bgmTimer = null;
+        let bgmStep = 0;
+        let enabled = true;
+        let bgmPlaying = false;
+
+        // Cheerful C-major pentatonic kid-friendly melody & bass (Hz)
+        const MELODY = [
+          523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+          523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 0
+        ];
+        const BASS = [
+          261.63, 0, 196.00, 0, 220.00, 0, 196.00, 0,
+          174.61, 0, 196.00, 0, 261.63, 0, 196.00, 0
+        ];
+
+        function ensureContext() {
+          if (!AudioCtx) return null;
+          if (!ctxAudio) {
+            ctxAudio = new AudioCtx();
+            masterGain = ctxAudio.createGain();
+            masterGain.gain.value = enabled ? 0.85 : 0;
+            masterGain.connect(ctxAudio.destination);
+          }
+          if (ctxAudio.state === 'suspended') {
+            ctxAudio.resume().catch(() => {});
+          }
+          return ctxAudio;
+        }
+
+        function playTone({ freq, type = 'sine', duration = 0.2, gain = 0.12, delay = 0, slideTo = null }) {
+          if (!enabled || !freq) return;
+          const ac = ensureContext();
+          if (!ac) return;
+
+          const start = ac.currentTime + delay;
+          const osc = ac.createOscillator();
+          const env = ac.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, start);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, start + duration);
+          }
+
+          env.gain.setValueAtTime(0.0001, start);
+          env.gain.linearRampToValueAtTime(gain, start + 0.018);
+          env.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+          osc.connect(env);
+          env.connect(masterGain);
+          osc.start(start);
+          osc.stop(start + duration + 0.03);
+        }
+
+        function tickBgm() {
+          if (!enabled || !bgmPlaying) return;
+          const lead = MELODY[bgmStep % MELODY.length];
+          const bass = BASS[bgmStep % BASS.length];
+
+          if (lead > 0) {
+            playTone({ freq: lead, type: 'triangle', duration: 0.22, gain: 0.045 });
+          }
+          if (bass > 0) {
+            playTone({ freq: bass, type: 'sine', duration: 0.34, gain: 0.05 });
+          }
+          bgmStep += 1;
+        }
+
+        return {
+          unlock() {
+            ensureContext();
+          },
+          isEnabled() {
+            return enabled;
+          },
+          setEnabled(next) {
+            enabled = Boolean(next);
+            const ac = ensureContext();
+            if (masterGain && ac) {
+              masterGain.gain.setTargetAtTime(enabled ? 0.85 : 0, ac.currentTime, 0.03);
+            }
+            if (!enabled) {
+              this.stopBgm();
+            } else if (state.screen === 'play') {
+              this.startBgm();
+            }
+            return enabled;
+          },
+          startBgm() {
+            if (!enabled) return;
+            ensureContext();
+            if (bgmPlaying) return;
+            bgmPlaying = true;
+            bgmStep = 0;
+            tickBgm();
+            bgmTimer = setInterval(tickBgm, 280);
+          },
+          stopBgm() {
+            bgmPlaying = false;
+            if (bgmTimer) {
+              clearInterval(bgmTimer);
+              bgmTimer = null;
+            }
+          },
+          playGrab() {
+            playTone({ freq: 440, slideTo: 620, type: 'sine', duration: 0.08, gain: 0.08 });
+          },
+          playCorrect() {
+            playTone({ freq: 523.25, type: 'triangle', duration: 0.14, gain: 0.16, delay: 0 });
+            playTone({ freq: 659.25, type: 'triangle', duration: 0.14, gain: 0.16, delay: 0.09 });
+            playTone({ freq: 783.99, type: 'triangle', duration: 0.16, gain: 0.17, delay: 0.18 });
+            playTone({ freq: 1046.5, type: 'sine', duration: 0.34, gain: 0.18, delay: 0.27 });
+          },
+          playWrong() {
+            playTone({ freq: 311.13, slideTo: 246.94, type: 'triangle', duration: 0.18, gain: 0.15, delay: 0 });
+            playTone({ freq: 233.08, slideTo: 185.00, type: 'sawtooth', duration: 0.28, gain: 0.075, delay: 0.15 });
+          },
+          playFinish() {
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((f, idx) => {
+              playTone({ freq: f, type: 'triangle', duration: idx === 3 ? 0.55 : 0.16, gain: 0.15, delay: idx * 0.11 });
+            });
+          }
+        };
+      })();
+
+      // =========================================================
+      // 3C. TIMER, LOCALSTORAGE, LEADERBOARD & GOOGLE SHEETS SYNC
+      // =========================================================
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatDuration(ms) {
+        const totalSec = Math.max(0, Math.floor((ms || 0) / 1000));
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function getCurrentElapsedMs() {
+        if (state.timerRunningSince === null) return state.activeElapsedMs;
+        return state.activeElapsedMs + (performance.now() - state.timerRunningSince);
+      }
+
+      function startActiveTimer() {
+        if (state.timerRunningSince === null) {
+          state.timerRunningSince = performance.now();
+        }
+        if (!state.timerInterval) {
+          state.timerInterval = setInterval(() => {
+            timerDisplay.textContent = formatDuration(getCurrentElapsedMs());
+          }, 200);
+        }
+      }
+
+      function pauseActiveTimer() {
+        if (state.timerRunningSince !== null) {
+          state.activeElapsedMs += performance.now() - state.timerRunningSince;
+          state.timerRunningSince = null;
+        }
+        timerDisplay.textContent = formatDuration(state.activeElapsedMs);
+      }
+
+      function stopActiveTimer() {
+        pauseActiveTimer();
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+      }
+
+      function getSheetsUrl() {
+        try {
+          const saved = localStorage.getItem(STORAGE_SHEETS_URL_KEY);
+          if (saved && saved.trim()) return saved.trim();
+        } catch (_) {}
+        return DEFAULT_SHEETS_URL.trim();
+      }
+
+      function setSheetsUrl(url) {
+        try {
+          if (url && url.trim()) {
+            localStorage.setItem(STORAGE_SHEETS_URL_KEY, url.trim());
+          } else {
+            localStorage.removeItem(STORAGE_SHEETS_URL_KEY);
+          }
+        } catch (_) {}
+      }
+
+      function loadLocalRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_RECORDS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveLocalRecord(record) {
+        const records = loadLocalRecords();
+        records.push(record);
+        try {
+          localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(records));
+        } catch (_) {}
+        return records;
+      }
+
+      function sortRecords(records) {
+        return [...records].sort((a, b) => {
+          const scoreDiff = Number(b.score || 0) - Number(a.score || 0);
+          if (scoreDiff !== 0) return scoreDiff;
+          const timeDiff = Number(a.durationMs || 0) - Number(b.durationMs || 0);
+          if (timeDiff !== 0) return timeDiff;
+          return String(a.playedAt || '').localeCompare(String(b.playedAt || ''));
+        });
+      }
+
+      async function syncRecordToSheets(record) {
+        const url = getSheetsUrl();
+        if (!url) {
+          syncStatusText.textContent = 'Tersimpan Lokal';
+          syncStatusText.className = 'text-xs sm:text-sm font-bold text-amber-200 mt-1';
+          btnRetrySync.classList.add('hidden');
+          return false;
+        }
+
+        syncStatusText.textContent = 'Mengirim ke Sheets...';
+        syncStatusText.className = 'text-xs sm:text-sm font-bold text-sky-200 mt-1';
+        btnRetrySync.classList.add('hidden');
+
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(record)
+          });
+          const data = await res.json().catch(() => ({ ok: res.ok }));
+          if (!res.ok || data.ok === false) {
+            throw new Error(data.error || `HTTP ${res.status}`);
+          }
+          syncStatusText.textContent = 'Terkirim ke Sheets ✓';
+          syncStatusText.className = 'text-xs sm:text-sm font-bold text-emerald-300 mt-1';
+          return true;
+        } catch (_) {
+          syncStatusText.textContent = 'Gagal kirim (tersimpan lokal)';
+          syncStatusText.className = 'text-xs sm:text-sm font-bold text-rose-300 mt-1';
+          btnRetrySync.classList.remove('hidden');
+          return false;
+        }
+      }
+
+      async function fetchLeaderboardRecords() {
+        const local = loadLocalRecords();
+        const url = getSheetsUrl();
+        if (!url) {
+          return { records: sortRecords(local), source: 'local' };
+        }
+        try {
+          const res = await fetch(url, { method: 'GET' });
+          const data = await res.json();
+          if (res.ok && data && Array.isArray(data.records)) {
+            // Merge any unsynced local record with same id not yet on Sheets
+            const onlineIds = new Set(data.records.map((r) => r.id));
+            const merged = [...data.records];
+            local.forEach((loc) => {
+              if (!onlineIds.has(loc.id)) merged.push(loc);
+            });
+            return { records: sortRecords(merged), source: 'sheets' };
+          }
+        } catch (_) {}
+        return { records: sortRecords(local), source: 'local-fallback' };
+      }
+
+      function renderEndLeaderboard(records, currentId) {
+        const top5 = records.slice(0, 5);
+        if (!top5.length) {
+          endLeaderboardPreview.innerHTML = '<div class="text-slate-300">Belum ada data pemain.</div>';
+          return;
+        }
+        endLeaderboardPreview.innerHTML = top5.map((r, idx) => {
+          const isMe = r.id === currentId;
+          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+          const cls = r.playerClass && r.playerClass !== '-' ? ` (${escapeHtml(r.playerClass)})` : '';
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl ${isMe ? 'bg-emerald-500/25 border border-emerald-300/60' : 'bg-white/5 border border-white/10'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-extrabold w-6 shrink-0">${medal}</span>
+                <span class="font-bold text-white truncate">${escapeHtml(r.playerName)}${cls}</span>
+              </div>
+              <div class="flex items-center gap-3 shrink-0 tabular-nums">
+                <span class="text-emerald-300 font-extrabold">${Number(r.score || 0)}</span>
+                <span class="text-slate-300">${Number(r.correctCount || 0)}B/${Number(r.wrongCount || 0)}S</span>
+                <span class="text-sky-300 font-semibold">${escapeHtml(r.durationFormatted || formatDuration(r.durationMs))}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      async function openLeaderboardModal() {
+        leaderboardModal.classList.remove('hidden');
+        sheetsUrlInput.value = getSheetsUrl();
+        leaderboardTableBody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-300">Memuat data skor...</td></tr>';
+
+        const { records, source } = await fetchLeaderboardRecords();
+        state.cachedRecords = records;
+
+        if (source === 'sheets') {
+          leaderboardSourceLabel.textContent = 'Sumber: Google Sheets Online (Real-time Multi-Perangkat)';
+        } else if (source === 'local-fallback') {
+          leaderboardSourceLabel.textContent = 'Sumber: Lokal Perangkat (Google Sheets sedang offline/gagal dimuat)';
+        } else {
+          leaderboardSourceLabel.textContent = 'Sumber: Penyimpanan Lokal Perangkat';
+        }
+
+        // Class aggregate analytics
+        statTotalPlayers.textContent = String(records.length);
+        if (records.length > 0) {
+          const avgScore = Math.round(records.reduce((s, r) => s + Number(r.score || 0), 0) / records.length);
+          const avgMs = Math.round(records.reduce((s, r) => s + Number(r.durationMs || 0), 0) / records.length);
+          statAvgScore.textContent = String(avgScore);
+          statAvgDuration.textContent = formatDuration(avgMs);
+
+          // Compute weakest value across local detailed records
+          const valueAgg = {};
+          loadLocalRecords().forEach((rec) => {
+            if (!rec.valueBreakdown) return;
+            Object.entries(rec.valueBreakdown).forEach(([val, stat]) => {
+              if (!valueAgg[val]) valueAgg[val] = { correct: 0, total: 0 };
+              valueAgg[val].correct += stat.correct;
+              valueAgg[val].total += stat.total;
+            });
+          });
+          let weakest = '-';
+          let lowestAcc = 1.01;
+          Object.entries(valueAgg).forEach(([val, stat]) => {
+            if (stat.total > 0) {
+              const acc = stat.correct / stat.total;
+              if (acc < lowestAcc && stat.correct < stat.total) {
+                lowestAcc = acc;
+                weakest = `${val} (${Math.round(acc * 100)}%)`;
+              }
+            }
+          });
+          statWeakestValue.textContent = weakest;
+        } else {
+          statAvgScore.textContent = '0';
+          statAvgDuration.textContent = '00:00';
+          statWeakestValue.textContent = '-';
+        }
+
+        if (!records.length) {
+          leaderboardTableBody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-300">Belum ada pemain yang menyelesaikan permainan.</td></tr>';
+          return;
+        }
+
+        leaderboardTableBody.innerHTML = records.map((r, idx) => {
+          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`;
+          const isCurrent = state.currentRecord && r.id === state.currentRecord.id;
+          return `
+            <tr class="${isCurrent ? 'bg-emerald-500/20' : 'hover:bg-white/5'}">
+              <td class="py-2.5 px-3 font-extrabold">${medal}</td>
+              <td class="py-2.5 px-3 font-bold text-white">${escapeHtml(r.playerName)}</td>
+              <td class="py-2.5 px-3 text-slate-300">${escapeHtml(r.playerClass || '-')}</td>
+              <td class="py-2.5 px-3 font-extrabold text-emerald-300">${Number(r.score || 0)}</td>
+              <td class="py-2.5 px-3 text-emerald-200">${Number(r.correctCount || 0)}</td>
+              <td class="py-2.5 px-3 text-rose-300">${Number(r.wrongCount || 0)}</td>
+              <td class="py-2.5 px-3 text-sky-300 tabular-nums">${escapeHtml(r.durationFormatted || formatDuration(r.durationMs))}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function exportRecordsCsv() {
+        const records = state.cachedRecords.length ? state.cachedRecords : sortRecords(loadLocalRecords());
+        if (!records.length) return;
+
+        const headers = ['Peringkat', 'Nama', 'Kelas', 'Skor', 'Benar', 'Salah', 'Akurasi (%)', 'Waktu', 'Waktu (ms)', 'Rata-rata (dtk/soal)', 'Tanggal'];
+        const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [headers.map(csvCell).join(',')];
+
+        records.forEach((r, idx) => {
+          lines.push([
+            idx + 1,
+            r.playerName,
+            r.playerClass || '-',
+            r.score,
+            r.correctCount,
+            r.wrongCount,
+            r.accuracyPercent || Math.round((Number(r.correctCount || 0) / 10) * 100),
+            r.durationFormatted || formatDuration(r.durationMs),
+            r.durationMs || 0,
+            r.avgQuestionSec || 0,
+            r.playedAt || ''
+          ].map(csvCell).join(','));
+        });
+
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `rekap-skor-ar-antikorupsi-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      // =========================================================
+      // 4. SCREEN NAVIGATION & GAME LOGIC
+      // =========================================================
+      function showScreen(name) {
+        state.screen = name;
+        startScreen.classList.toggle('hidden', name !== 'start');
+        guideScreen.classList.toggle('hidden', name !== 'guide');
+        gameScreen.classList.toggle('hidden', name !== 'play');
+        endScreen.classList.toggle('hidden', name !== 'end');
+      }
+
+      function startNewGame() {
+        soundEngine.unlock();
+        if (!state.playerName) {
+          state.playerName = (playerNameInput.value || '').trim() || 'Pemain';
+          state.playerClass = (playerClassInput.value || '').trim();
+        }
+        state.sessionQuestions = shuffle(QUESTION_BANK).slice(0, 10);
+        state.currentIndex = 0;
+        state.score = 0;
+        state.correctCount = 0;
+        state.wrongCount = 0;
+        state.isLocked = false;
+        state.activeElapsedMs = 0;
+        state.timerRunningSince = null;
+        state.questionStartElapsedMs = 0;
+        state.valueBreakdown = {};
+        state.wrongDetails = [];
+        state.currentRecord = null;
+        releaseHeldCard(false);
+
+        const clsSuffix = state.playerClass ? ` (${state.playerClass})` : '';
+        playerHudBadge.textContent = `👤 ${state.playerName}${clsSuffix}`;
+        timerDisplay.textContent = '00:00';
+        scoreDisplay.textContent = '0';
+        showScreen('play');
+        renderQuestion();
+        soundEngine.startBgm();
+      }
+
+      function renderQuestion() {
+        const item = state.sessionQuestions[state.currentIndex];
+        questionCounter.textContent = String(state.currentIndex + 1);
+        valueBadge.textContent = `Nilai: ${item.value}`;
+        questionText.textContent = item.q;
+        cardsContainer.innerHTML = '';
+        dropZone.classList.remove('active', 'wrong');
+        feedbackBanner.classList.add('hidden');
+        state.isLocked = false;
+
+        state.questionStartElapsedMs = getCurrentElapsedMs();
+        startActiveTimer();
+
+        const mappedOptions = item.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === item.correct
+        }));
+        const shuffledOptions = shuffle(mappedOptions);
+        const labels = ['A', 'B', 'C'];
+
+        shuffledOptions.forEach((opt, i) => {
+          const card = document.createElement('div');
+          card.className = 'flashcard-25d h-full rounded-2xl p-4 sm:p-5 flex items-center gap-3 select-none';
+          card.dataset.correct = opt.isCorrect ? '1' : '0';
+          card.dataset.optionText = opt.text;
+          card.ondragstart = () => false;
+          card.innerHTML = `
+            <span class="shrink-0 w-8 h-8 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center font-extrabold text-sm text-sky-200">${labels[i]}</span>
+            <span class="text-xs sm:text-sm md:text-base font-bold text-white leading-snug">${opt.text}</span>
+          `;
+
+          // Mouse & Touch Fallback Pointer Events
+          card.addEventListener('pointerdown', (e) => {
+            if (state.isLocked || state.screen !== 'play') return;
+            e.preventDefault();
+            grabCard(card, 'pointer', e.clientX, e.clientY);
+          });
+
+          cardsContainer.appendChild(card);
+        });
+      }
+
+      const gameRootEl = document.getElementById('ar-game-root');
+
+      function grabCard(cardEl, source, clientX, clientY) {
+        if (state.heldCard || state.isLocked) return;
+        const rect = cardEl.getBoundingClientRect();
+
+        // Keep layout space stable with an invisible placeholder
+        const placeholder = document.createElement('div');
+        placeholder.className = 'card-placeholder rounded-2xl border border-dashed border-white/15 bg-white/5';
+        placeholder.style.width = `${rect.width}px`;
+        placeholder.style.height = `${rect.height}px`;
+        cardEl.parentNode.insertBefore(placeholder, cardEl);
+
+        // Reparent to #ar-game-root so position:fixed aligns 1:1 with viewport cursor coords
+        gameRootEl.appendChild(cardEl);
+
+        cardEl.style.width = `${rect.width}px`;
+        cardEl.style.height = `${rect.height}px`;
+        cardEl.style.left = `${rect.left}px`;
+        cardEl.style.top = `${rect.top}px`;
+        cardEl.classList.remove('hovered');
+        cardEl.classList.add('grabbed');
+
+        const clampedOffsetX = Math.max(16, Math.min(rect.width - 16, clientX - rect.left));
+        const clampedOffsetY = Math.max(16, Math.min(rect.height - 16, clientY - rect.top));
+
+        state.heldCard = {
+          el: cardEl,
+          placeholder,
+          source,
+          offsetX: clampedOffsetX,
+          offsetY: clampedOffsetY
+        };
+
+        soundEngine.playGrab();
+        moveHeldCard(clientX, clientY);
+      }
+
+      function moveHeldCard(clientX, clientY) {
+        if (!state.heldCard) return;
+        const { el, offsetX, offsetY } = state.heldCard;
+        el.style.left = `${clientX - offsetX}px`;
+        el.style.top = `${clientY - offsetY}px`;
+
+        const overDrop = isOverDropZone(clientX, clientY, el);
+        dropZone.classList.toggle('active', overDrop);
+      }
+
+      function releaseHeldCard(evaluateDrop = true, clientX = state.cursor.x, clientY = state.cursor.y) {
+        if (!state.heldCard) return;
+        const { el, placeholder } = state.heldCard;
+        state.heldCard = null;
+        dropZone.classList.remove('active');
+
+        const droppedInZone = evaluateDrop && isOverDropZone(clientX, clientY, el);
+        if (droppedInZone && !state.isLocked) {
+          const isCorrect = el.dataset.correct === '1';
+          const chosenText = el.dataset.optionText || '';
+          if (placeholder.parentNode) placeholder.remove();
+          el.remove();
+          handleAnswer(isCorrect, chosenText);
+          return;
+        }
+
+        // Return card back to its grid slot
+        el.classList.remove('grabbed');
+        el.style.width = '';
+        el.style.height = '';
+        el.style.left = '';
+        el.style.top = '';
+        if (placeholder.parentNode) {
+          placeholder.parentNode.replaceChild(el, placeholder);
+        } else {
+          cardsContainer.appendChild(el);
+        }
+
+        if (evaluateDrop && !droppedInZone) {
+          state.missFlashUntil = performance.now() + 450;
+        }
+      }
+
+      function handleAnswer(isCorrect, chosenText = '') {
+        state.isLocked = true;
+        pauseActiveTimer();
+        const item = state.sessionQuestions[state.currentIndex];
+
+        if (!state.valueBreakdown[item.value]) {
+          state.valueBreakdown[item.value] = { correct: 0, total: 0 };
+        }
+        state.valueBreakdown[item.value].total += 1;
+
+        if (isCorrect) {
+          state.score += 100;
+          state.correctCount += 1;
+          state.valueBreakdown[item.value].correct += 1;
+          scoreDisplay.textContent = String(state.score);
+          soundEngine.playCorrect();
+          feedbackBanner.className = 'fixed inset-x-4 bottom-32 sm:bottom-36 z-40 max-w-lg mx-auto glass-panel rounded-2xl px-5 py-3.5 text-center border-2 border-emerald-400';
+          feedbackTitle.className = 'font-extrabold text-base sm:text-lg text-emerald-300';
+          feedbackTitle.textContent = `Benar! +100 Poin (${item.value})`;
+        } else {
+          state.wrongCount += 1;
+          state.wrongDetails.push({
+            value: item.value,
+            question: item.q,
+            chosen: chosenText,
+            correctAnswer: item.options[item.correct],
+            note: item.note
+          });
+          dropZone.classList.add('wrong');
+          state.missFlashUntil = performance.now() + 600;
+          soundEngine.playWrong();
+          feedbackBanner.className = 'fixed inset-x-4 bottom-32 sm:bottom-36 z-40 max-w-lg mx-auto glass-panel rounded-2xl px-5 py-3.5 text-center border-2 border-red-400';
+          feedbackTitle.className = 'font-extrabold text-base sm:text-lg text-red-300';
+          feedbackTitle.textContent = 'Kurang Tepat!';
+        }
+
+        feedbackDetail.textContent = item.note;
+        feedbackBanner.classList.remove('hidden');
+
+        setTimeout(() => {
+          state.currentIndex += 1;
+          if (state.currentIndex < state.sessionQuestions.length) {
+            renderQuestion();
+          } else {
+            finishGame();
+          }
+        }, 1650);
+      }
+
+      async function finishGame() {
+        stopActiveTimer();
+        soundEngine.stopBgm();
+        soundEngine.playFinish();
+        showScreen('end');
+
+        const durationMs = Math.max(1000, Math.round(state.activeElapsedMs));
+        const durationFormatted = formatDuration(durationMs);
+        const avgQuestionSec = Number((durationMs / 1000 / 10).toFixed(1));
+        const accuracyPercent = Math.round((state.correctCount / 10) * 100);
+
+        const record = {
+          id: `rec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          playerName: state.playerName || 'Pemain',
+          playerClass: state.playerClass || '-',
+          playedAt: new Date().toISOString(),
+          totalQuestions: 10,
+          score: state.score,
+          correctCount: state.correctCount,
+          wrongCount: state.wrongCount,
+          accuracyPercent,
+          durationMs,
+          durationFormatted,
+          avgQuestionSec,
+          valueBreakdown: state.valueBreakdown,
+          wrongDetails: state.wrongDetails
+        };
+        state.currentRecord = record;
+
+        const localAll = saveLocalRecord(record);
+        const clsSuffix = state.playerClass ? ` • Kelas ${state.playerClass}` : '';
+        endPlayerBadge.textContent = `👤 ${record.playerName}${clsSuffix}`;
+        finalScoreText.textContent = `${state.score} / 1000`;
+        finalCorrectText.textContent = String(state.correctCount);
+        finalWrongText.textContent = String(state.wrongCount);
+        finalAccuracyText.textContent = `Akurasi ${accuracyPercent}%`;
+        finalDurationText.textContent = durationFormatted;
+        finalAvgTimeText.textContent = `${avgQuestionSec} dtk/soal`;
+
+        if (state.score >= 800) {
+          endRankText.textContent = 'Predikat: Duta Integritas Cilik!';
+        } else if (state.score >= 500) {
+          endRankText.textContent = 'Predikat: Sahabat Jujur Sekolah!';
+        } else {
+          endRankText.textContent = 'Predikat: Terus Berlatih Nilai Jujur & Disiplin!';
+        }
+
+        // Analisa per nilai antikorupsi
+        valueBreakdownList.innerHTML = Object.entries(state.valueBreakdown).map(([val, stat]) => {
+          const perfect = stat.correct === stat.total;
+          const zero = stat.correct === 0;
+          const badgeCls = perfect
+            ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+            : zero
+              ? 'bg-rose-500/20 border-rose-400/50 text-rose-200'
+              : 'bg-amber-500/20 border-amber-400/50 text-amber-200';
+          return `<span class="px-2.5 py-1 rounded-full border text-[11px] font-bold ${badgeCls}">${escapeHtml(val)}: ${stat.correct}/${stat.total}</span>`;
+        }).join('');
+
+        // Pembahasan jawaban salah
+        wrongReviewPanel.classList.add('hidden');
+        if (state.wrongDetails.length > 0) {
+          btnToggleWrongReview.classList.remove('hidden');
+          btnToggleWrongReview.textContent = `Lihat Pembahasan Salah (${state.wrongDetails.length})`;
+          wrongReviewPanel.innerHTML = state.wrongDetails.map((w, i) => `
+            <div class="rounded-xl bg-white/5 border border-white/10 p-2.5 text-xs">
+              <div class="font-bold text-amber-200">${i + 1}. [${escapeHtml(w.value)}] ${escapeHtml(w.question)}</div>
+              <div class="text-rose-300 mt-1">Jawabanmu: ${escapeHtml(w.chosen)}</div>
+              <div class="text-emerald-300">Jawaban tepat: ${escapeHtml(w.correctAnswer)}</div>
+              <div class="text-slate-300 mt-0.5">${escapeHtml(w.note)}</div>
+            </div>
+          `).join('');
+        } else {
+          btnToggleWrongReview.classList.add('hidden');
+          wrongReviewPanel.innerHTML = '';
+        }
+
+        renderEndLeaderboard(sortRecords(localAll), record.id);
+        await syncRecordToSheets(record);
+        const { records } = await fetchLeaderboardRecords();
+        renderEndLeaderboard(records, record.id);
+      }
+
+      // Global mouse/touch drag listeners
+      window.addEventListener('pointermove', (e) => {
+        if (state.heldCard && state.heldCard.source === 'pointer') {
+          moveHeldCard(e.clientX, e.clientY);
+        }
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (state.heldCard && state.heldCard.source === 'pointer') {
+          releaseHeldCard(true, e.clientX, e.clientY);
+        }
+      });
+
+      // =========================================================
+      // 5. MEDIAPIPE HANDS & CAMERA INITIALIZATION
+      // =========================================================
+      async function initCameraAndAR() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          enableFallbackMode('Browser tidak mendukung akses kamera. Gunakan Mouse/Sentuh.');
+          return;
+        }
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+
+          videoEl.srcObject = stream;
+          await videoEl.play();
+          videoEl.classList.add('active');
+          state.cameraReady = true;
+
+          if (typeof Hands === 'undefined') {
+            enableFallbackMode('Sensor MediaPipe gagal dimuat (cek internet). Mode Mouse/Sentuh aktif.');
+            return;
+          }
+
+          const hands = new Hands({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`
+          });
+
+          hands.setOptions({
+            maxNumHands: 1,
+            modelComplexity: 1,
+            minDetectionConfidence: 0.65,
+            minTrackingConfidence: 0.6
+          });
+
+          hands.onResults(onHandResults);
+          state.handsInstance = hands;
+
+          cameraNotice.textContent = 'Kamera aktif! Arahkan tangan Anda ke kamera dan cubit tombol hijau di bawah.';
+          controlModeBadge.textContent = 'Mode: AR Kamera + Mouse';
+          toggleFallbackBtn.classList.remove('hidden');
+
+          // Start non-blocking MediaPipe inference loop
+          runInferenceLoop();
+        } catch (err) {
+          let msg = 'Kamera tidak tersedia atau izin ditolak. Beralih ke Mode Mouse/Sentuh.';
+          if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+            msg = 'Akses kamera membutuhkan HTTPS atau localhost. Mode Mouse/Sentuh otomatis aktif.';
+          }
+          enableFallbackMode(msg);
+        }
+      }
+
+      function enableFallbackMode(message) {
+        state.forceMouseMode = true;
+        state.cameraReady = false;
+        cameraNotice.textContent = message;
+        controlModeBadge.textContent = 'Mode: Mouse / Sentuh';
+        handAlertBadge.classList.add('hidden');
+        handAlertBadge.classList.remove('flex');
+      }
+
+      async function runInferenceLoop() {
+        if (!state.cameraReady || state.forceMouseMode || !state.handsInstance) return;
+        if (!state.isInferring && videoEl.readyState >= 2) {
+          state.isInferring = true;
+          try {
+            await state.handsInstance.send({ image: videoEl });
+          } catch (_) {
+            // Ignore transient frame errors
+          } finally {
+            state.isInferring = false;
+          }
+        }
+        requestAnimationFrame(runInferenceLoop);
+      }
+
+      function onHandResults(results) {
+        if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+          state.latestLandmarks = results.multiHandLandmarks[0];
+          state.lastHandSeenAt = performance.now();
+        } else {
+          state.latestLandmarks = null;
+        }
+      }
+
+      // =========================================================
+      // 6. INDEPENDENT 60FPS DRAW & AR INTERACTION LOOP
+      // =========================================================
+      function clearCardHoverStates() {
+        cardsContainer.querySelectorAll('.flashcard-25d.hovered').forEach((card) => {
+          card.classList.remove('hovered');
+        });
+      }
+
+      function updateARInteraction(now) {
+        if (state.forceMouseMode) {
+          state.cursor.visible = false;
+          state.isPinching = false;
+          state.wasPinching = false;
+          if (state.heldCard && state.heldCard.source === 'ar') {
+            releaseHeldCard(false);
+          }
+          clearCardHoverStates();
+          handAlertBadge.classList.add('hidden');
+          handAlertBadge.classList.remove('flex');
+          return;
+        }
+
+        const showMissingBanner =
+          state.cameraReady &&
+          !state.forceMouseMode &&
+          (state.screen === 'guide' || state.screen === 'play');
+
+        const handFresh = state.latestLandmarks && (now - state.lastHandSeenAt < 450);
+
+        if (!handFresh) {
+          state.cursor.visible = false;
+          state.isPinching = false;
+          state.wasPinching = false;
+          state.cursorStatus = 'missing';
+          clearCardHoverStates();
+
+          if (state.heldCard && state.heldCard.source === 'ar') {
+            releaseHeldCard(false);
+            state.missFlashUntil = now + 500;
+          }
+
+          if (showMissingBanner) {
+            handAlertBadge.classList.remove('hidden');
+            handAlertBadge.classList.add('flex');
+          } else {
+            handAlertBadge.classList.add('hidden');
+            handAlertBadge.classList.remove('flex');
+          }
+          return;
+        }
+
+        handAlertBadge.classList.add('hidden');
+        handAlertBadge.classList.remove('flex');
+
+        const lm = state.latestLandmarks;
+        const pThumb = mapLandmarkToScreen(lm[4]);
+        const pIndex = mapLandmarkToScreen(lm[8]);
+        const pWrist = mapLandmarkToScreen(lm[0]);
+        const pMiddleMcp = mapLandmarkToScreen(lm[9]);
+
+        // Smooth cursor movement
+        if (!state.cursor.visible) {
+          state.cursor.x = pIndex.x;
+          state.cursor.y = pIndex.y;
+          state.cursor.visible = true;
+        } else {
+          const alpha = 0.45;
+          state.cursor.x += (pIndex.x - state.cursor.x) * alpha;
+          state.cursor.y += (pIndex.y - state.cursor.y) * alpha;
+        }
+
+        // Pythagoras distance (thumb tip <-> index tip) normalized by palm size
+        const dx = pThumb.x - pIndex.x;
+        const dy = pThumb.y - pIndex.y;
+        const pinchDist = Math.sqrt(dx * dx + dy * dy);
+
+        const pdx = pWrist.x - pMiddleMcp.x;
+        const pdy = pWrist.y - pMiddleMcp.y;
+        const palmSize = Math.max(28, Math.sqrt(pdx * pdx + pdy * pdy));
+        const pinchRatio = pinchDist / palmSize;
+
+        // Hysteresis prevents accidental drop flicker while requiring an actual pinch
+        state.wasPinching = state.isPinching;
+        if (!state.isPinching && pinchRatio < 0.26) {
+          state.isPinching = true;
+        } else if (state.isPinching && pinchRatio > 0.36) {
+          state.isPinching = false;
+        }
+
+        const cx = state.cursor.x;
+        const cy = state.cursor.y;
+        const pinchStarted = state.isPinching && !state.wasPinching;
+        const pinchEnded = !state.isPinching && state.wasPinching;
+
+        // Interactive targets by screen
+        if (state.screen === 'guide') {
+          const btnRect = btnStartPlay.getBoundingClientRect();
+          const hoveringBtn = pointInRect(cx, cy, btnRect, 14);
+          state.cursorStatus = state.isPinching ? 'grab' : hoveringBtn ? 'hover' : 'normal';
+          if (hoveringBtn && pinchStarted) {
+            startNewGame();
+          }
+          return;
+        }
+
+        if (state.screen === 'play') {
+          const cards = Array.from(cardsContainer.querySelectorAll('.flashcard-25d'));
+          let hoveredCard = null;
+
+          cards.forEach((card) => {
+            if (state.heldCard && state.heldCard.el === card) return;
+            const rect = card.getBoundingClientRect();
+            const isOver = pointInRect(cx, cy, rect, 14);
+            card.classList.toggle('hovered', isOver && !state.heldCard);
+            if (isOver && !hoveredCard) hoveredCard = card;
+          });
+
+          if (state.heldCard && state.heldCard.source === 'ar') {
+            moveHeldCard(cx, cy);
+            state.cursorStatus = 'grab';
+            if (pinchEnded || !state.isPinching) {
+              releaseHeldCard(true, cx, cy);
+            }
+          } else if (hoveredCard && pinchStarted && !state.isLocked) {
+            grabCard(hoveredCard, 'ar', cx, cy);
+            state.cursorStatus = 'grab';
+          } else if (now < state.missFlashUntil) {
+            state.cursorStatus = 'missing';
+          } else if (state.isPinching) {
+            state.cursorStatus = 'grab';
+          } else if (hoveredCard) {
+            state.cursorStatus = 'hover';
+          } else {
+            state.cursorStatus = 'normal';
+          }
+          return;
+        }
+
+        state.cursorStatus = state.isPinching ? 'grab' : 'normal';
+      }
+
+      function drawHandSkeletonAndCursor(now) {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        if (state.forceMouseMode || !state.cameraReady) return;
+
+        const handFresh = state.latestLandmarks && (now - state.lastHandSeenAt < 450);
+
+        if (handFresh) {
+          const pts = state.latestLandmarks.map(mapLandmarkToScreen);
+
+          // Skeleton bone lines
+          ctx.save();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)';
+          HAND_CONNECTIONS.forEach(([a, b]) => {
+            ctx.beginPath();
+            ctx.moveTo(pts[a].x, pts[a].y);
+            ctx.lineTo(pts[b].x, pts[b].y);
+            ctx.stroke();
+          });
+
+          // Pinch gap indicator line (thumb tip <-> index tip)
+          ctx.beginPath();
+          ctx.setLineDash([4, 4]);
+          ctx.moveTo(pts[4].x, pts[4].y);
+          ctx.lineTo(pts[8].x, pts[8].y);
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = state.isPinching ? '#22c55e' : 'rgba(250, 204, 21, 0.85)';
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Finger joint dots
+          pts.forEach((p, idx) => {
+            const isTip = idx === 4 || idx === 8;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, isTip ? 5.5 : 3.5, 0, Math.PI * 2);
+            ctx.fillStyle = isTip ? '#facc15' : '#e0f2fe';
+            ctx.fill();
+          });
+          ctx.restore();
+        }
+
+        // Cursor Feedback (Normal=Blue, Hover=Yellow Dashed, Missing/Miss=Red, Grab=Green+Symbol)
+        if (!state.cursor.visible && now >= state.missFlashUntil) return;
+
+        const x = state.cursor.x;
+        const y = state.cursor.y;
+        const status = now < state.missFlashUntil ? 'missing' : state.cursorStatus;
+
+        ctx.save();
+        if (status === 'normal') {
+          ctx.beginPath();
+          ctx.arc(x, y, 18, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.24)';
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#38bdf8';
+          ctx.stroke();
+        } else if (status === 'hover') {
+          ctx.beginPath();
+          ctx.setLineDash([6, 5]);
+          ctx.arc(x, y, 22, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.2)';
+          ctx.fill();
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = '#facc15';
+          ctx.stroke();
+        } else if (status === 'missing') {
+          ctx.beginPath();
+          ctx.arc(x, y, 20, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+          ctx.fill();
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = '#ef4444';
+          ctx.stroke();
+        } else if (status === 'grab') {
+          ctx.beginPath();
+          ctx.arc(x, y, 22, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(34, 197, 94, 0.34)';
+          ctx.fill();
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = '#22c55e';
+          ctx.stroke();
+
+          // Symbol inside green circle (checkmark/pinch grab indicator)
+          ctx.beginPath();
+          ctx.moveTo(x - 7, y + 1);
+          ctx.lineTo(x - 1, y + 7);
+          ctx.lineTo(x + 9, y - 6);
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawLoop(now) {
+        updateARInteraction(now);
+        drawHandSkeletonAndCursor(now);
+        requestAnimationFrame(drawLoop);
+      }
+
+      // =========================================================
+      // 7. BUTTON EVENT BINDINGS
+      // =========================================================
+      btnToGuide.addEventListener('click', () => {
+        const name = (playerNameInput.value || '').trim();
+        if (name.length < 2) {
+          playerFormError.classList.remove('hidden');
+          playerNameInput.focus();
+          return;
+        }
+        playerFormError.classList.add('hidden');
+        state.playerName = name;
+        state.playerClass = (playerClassInput.value || '').trim();
+
+        soundEngine.unlock();
+        showScreen('guide');
+        if (!state.cameraReady && !state.forceMouseMode) {
+          initCameraAndAR();
+        }
+      });
+
+      playerNameInput.addEventListener('input', () => {
+        if ((playerNameInput.value || '').trim().length >= 2) {
+          playerFormError.classList.add('hidden');
+        }
+      });
+
+      playerNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') btnToGuide.click();
+      });
+
+      btnOpenLeaderboardStart.addEventListener('click', openLeaderboardModal);
+      btnOpenLeaderboardEnd.addEventListener('click', openLeaderboardModal);
+      btnCloseLeaderboard.addEventListener('click', () => {
+        leaderboardModal.classList.add('hidden');
+      });
+
+      btnSaveSheetsUrl.addEventListener('click', async () => {
+        const val = (sheetsUrlInput.value || '').trim();
+        setSheetsUrl(val);
+        sheetsConfigStatus.textContent = val
+          ? 'Link Google Sheets disimpan! Memuat data online...'
+          : 'Link dikosongkan. Menggunakan penyimpanan lokal.';
+        await openLeaderboardModal();
+      });
+
+      btnRefreshOnline.addEventListener('click', openLeaderboardModal);
+      btnExportCsv.addEventListener('click', exportRecordsCsv);
+
+      btnClearLocalHistory.addEventListener('click', () => {
+        const now = performance.now();
+        if (now > state.confirmClearUntil) {
+          state.confirmClearUntil = now + 4000;
+          btnClearLocalHistory.textContent = 'Klik sekali lagi untuk hapus!';
+          setTimeout(() => {
+            if (performance.now() > state.confirmClearUntil) {
+              btnClearLocalHistory.textContent = '🗑️ Hapus Riwayat Lokal';
+            }
+          }, 4100);
+          return;
+        }
+        state.confirmClearUntil = 0;
+        btnClearLocalHistory.textContent = '🗑️ Hapus Riwayat Lokal';
+        try { localStorage.removeItem(STORAGE_RECORDS_KEY); } catch (_) {}
+        openLeaderboardModal();
+      });
+
+      btnToggleWrongReview.addEventListener('click', () => {
+        wrongReviewPanel.classList.toggle('hidden');
+      });
+
+      btnRetrySync.addEventListener('click', async () => {
+        if (!state.currentRecord) return;
+        const ok = await syncRecordToSheets(state.currentRecord);
+        if (ok) {
+          const { records } = await fetchLeaderboardRecords();
+          renderEndLeaderboard(records, state.currentRecord.id);
+        }
+      });
+
+      btnNextPlayer.addEventListener('click', () => {
+        stopActiveTimer();
+        soundEngine.stopBgm();
+        state.playerName = '';
+        state.playerClass = '';
+        playerNameInput.value = '';
+        playerClassInput.value = '';
+        showScreen('start');
+        playerNameInput.focus();
+      });
+
+      toggleAudioBtn.addEventListener('click', () => {
+        const nextOn = soundEngine.setEnabled(!soundEngine.isEnabled());
+        audioIcon.textContent = nextOn ? '🔊' : '🔇';
+        audioLabel.textContent = nextOn ? 'Suara: ON' : 'Suara: OFF';
+        toggleAudioBtn.classList.toggle('text-emerald-200', nextOn);
+        toggleAudioBtn.classList.toggle('text-slate-300', !nextOn);
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          soundEngine.stopBgm();
+          if (state.screen === 'play') pauseActiveTimer();
+        } else if (state.screen === 'play') {
+          if (!state.isLocked) startActiveTimer();
+          if (soundEngine.isEnabled()) soundEngine.startBgm();
+        }
+      });
+
+      btnStartPlay.addEventListener('click', () => {
+        startNewGame();
+      });
+
+      btnPlayAgain.addEventListener('click', () => {
+        startNewGame();
+      });
+
+      toggleFallbackBtn.addEventListener('click', () => {
+        state.forceMouseMode = !state.forceMouseMode;
+        if (state.forceMouseMode) {
+          controlModeBadge.textContent = 'Mode: Mouse / Sentuh';
+          toggleFallbackBtn.textContent = 'Aktifkan Kursor AR';
+          handAlertBadge.classList.add('hidden');
+          handAlertBadge.classList.remove('flex');
+        } else {
+          controlModeBadge.textContent = 'Mode: AR Kamera + Mouse';
+          toggleFallbackBtn.textContent = 'Pakai Mouse/Sentuh';
+          runInferenceLoop();
+        }
+      });
+
+      // Start independent render loop immediately
+      requestAnimationFrame(drawLoop);
+    })();
+  </script>
+</body>
+</html>
