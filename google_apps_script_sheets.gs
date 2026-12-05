@@ -1,20 +1,42 @@
 /**
  * Google Apps Script — Rekap Skor & Analisa Game AR Anti Korupsi
- * Mendukung pemain Solo maupun Duel 1 vs 1.
+ * Mendukung pemain Solo maupun Duel 1 vs 1 (Zona Waktu: WIB / Asia/Jakarta).
  */
 
 const SHEET_NAME = 'RekapSkorAR';
 const RANK_SHEET_NAME = 'PapanPeringkat';
+const TIMEZONE_ID = 'Asia/Jakarta';
+
+function formatWibTimestamp_(val) {
+  if (!val) {
+    return Utilities.formatDate(new Date(), TIMEZONE_ID, 'yyyy-MM-dd HH:mm:ss') + ' WIB';
+  }
+  if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val.getTime())) {
+    return Utilities.formatDate(val, TIMEZONE_ID, 'yyyy-MM-dd HH:mm:ss') + ' WIB';
+  }
+  const str = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} WIB$/.test(str)) {
+    return str;
+  }
+  const parsed = new Date(str);
+  if (!isNaN(parsed.getTime())) {
+    return Utilities.formatDate(parsed, TIMEZONE_ID, 'yyyy-MM-dd HH:mm:ss') + ' WIB';
+  }
+  return str.replace(/Waktu Indochina|Indochina Time/gi, 'WIB');
+}
 
 function getOrCreateSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (ss.getSpreadsheetTimeZone() !== TIMEZONE_ID) {
+    ss.setSpreadsheetTimeZone(TIMEZONE_ID);
+  }
   let sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) {
     sheet = ss.insertSheet(SHEET_NAME);
   }
   if (sheet.getLastRow() === 0) {
     const headers = [
-      'Waktu Main',
+      'Waktu Main (WIB)',
       'ID Sesi',
       'Nama Pemain',
       'Kelas',
@@ -39,7 +61,7 @@ function getOrCreateSheet_() {
       .setFontColor('#ffffff')
       .setHorizontalAlignment('center');
     sheet.setFrozenRows(1);
-    sheet.setColumnWidths(1, 4, 150);
+    sheet.setColumnWidths(1, 4, 165);
     sheet.setColumnWidth(5, 160);
     sheet.setColumnWidth(6, 95);
     sheet.setColumnWidths(7, 8, 105);
@@ -112,6 +134,17 @@ function updateLeaderboardTab_(rawSheet) {
 
 function setupSpreadsheetFormat() {
   const sheet = getOrCreateSheet_();
+  sheet.getRange(1, 1).setValue('Waktu Main (WIB)');
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    const timeRange = sheet.getRange(2, 1, lastRow - 1, 1);
+    const values = timeRange.getValues();
+    const fixed = values.map(function (row) {
+      return [formatWibTimestamp_(row[0])];
+    });
+    timeRange.setNumberFormat('@');
+    timeRange.setValues(fixed);
+  }
   updateLeaderboardTab_(sheet);
 }
 
@@ -143,8 +176,10 @@ function doPost(e) {
           .join(' || ')
       : 'Semua benar';
 
+    const nextRow = sheet.getLastRow() + 1;
+    sheet.getRange(nextRow, 1).setNumberFormat('@');
     sheet.appendRow([
-      data.playedAt || new Date().toISOString(),
+      formatWibTimestamp_(data.playedAt),
       data.id || '',
       data.playerName || 'Tanpa Nama',
       data.playerClass || '-',
@@ -189,7 +224,7 @@ function doGet() {
     const rows = sheet.getRange(2, 1, lastRow - 1, 16).getValues();
     const records = rows.map(function (r) {
       return {
-        playedAt: String(r[0] || ''),
+        playedAt: formatWibTimestamp_(r[0]),
         id: String(r[1] || ''),
         playerName: String(r[2] || 'Tanpa Nama'),
         playerClass: String(r[3] || '-'),
