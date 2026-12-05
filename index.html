@@ -443,6 +443,179 @@
       color: #ffffff;
       border-color: #34d399;
     }
+
+    /* =========================================================
+       LANDING PAGE (EDITORIAL GRAPH PAPER & TRANSITION ANIMATION)
+       ========================================================= */
+    #landingScreen {
+      font-family: 'Lexend', system-ui, -apple-system, sans-serif;
+      background-color: #ffffff;
+      background-image:
+        radial-gradient(circle at 92% 7%, rgba(190, 245, 75, 0.44) 0%, rgba(190, 245, 75, 0) 42%),
+        radial-gradient(circle at 8% 93%, rgba(190, 245, 75, 0.36) 0%, rgba(190, 245, 75, 0) 40%),
+        linear-gradient(to right, rgba(15, 23, 42, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      color: #0f172a;
+      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .landing-display {
+      font-family: 'Bricolage Grotesque', 'Lexend', sans-serif;
+      letter-spacing: -0.03em;
+    }
+
+    .landing-highlight-mark {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 0.02em 0.24em 0.06em;
+      margin: 0 0.06em;
+      background: rgba(192, 246, 75, 0.38);
+      border-left: 2.5px solid #a3e635;
+      border-right: 2.5px solid #a3e635;
+      color: #365314;
+      font-style: italic;
+      font-weight: 800;
+      border-radius: 3px;
+    }
+
+    .landing-highlight-mark::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: -8px;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 11px solid #a3e635;
+    }
+
+    .landing-highlight-mark::after {
+      content: "";
+      position: absolute;
+      bottom: -12px;
+      right: -8px;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 11px solid #a3e635;
+    }
+
+    .landing-sticker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #c6f750;
+      color: #111827;
+      font-family: 'Lexend', sans-serif;
+      font-weight: 700;
+      border-radius: 9999px;
+      box-shadow: 0 10px 22px -6px rgba(17, 24, 39, 0.22), 0 2px 0 rgba(101, 163, 13, 0.45);
+      border: 1.5px solid rgba(15, 23, 42, 0.08);
+      white-space: nowrap;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .landing-sticker:hover {
+      transform: rotate(0deg) scale(1.04) !important;
+    }
+
+    .landing-start-box {
+      position: relative;
+      overflow: hidden;
+      background: #0f172a;
+      color: #ffffff;
+      border: 2px solid #0f172a;
+      box-shadow: 0 18px 34px -10px rgba(15, 23, 42, 0.38), 0 5px 0 #84cc16;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .landing-start-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(198, 247, 80, 0.22) 50%, transparent 80%);
+      transform: translateX(-110%);
+      transition: transform 0.6s ease;
+    }
+
+    .landing-start-box:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 24px 40px -10px rgba(15, 23, 42, 0.44), 0 7px 0 #a3e635;
+    }
+
+    .landing-start-box:hover::before {
+      transform: translateX(110%);
+    }
+
+    .landing-start-box:active {
+      transform: translateY(2px);
+      box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.34), 0 2px 0 #84cc16;
+    }
+
+    #landingScreen.landing-launching {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    #landingScreen.landing-launching .landing-hero-inner {
+      transform: translateY(-28px);
+      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #landingScreen.landing-launching .landing-start-box {
+      transform: scale(0.95);
+      background: #84cc16;
+      color: #0f172a;
+    }
+
+    @keyframes curtainSweep {
+      0% {
+        opacity: 0;
+        transform: scale(0.2);
+      }
+      38% {
+        opacity: 0.96;
+        transform: scale(1.15);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(2.1);
+      }
+    }
+
+    .landing-curtain-ring {
+      width: min(85vw, 620px);
+      height: min(85vw, 620px);
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(198, 247, 80, 0.92) 0%, rgba(16, 185, 129, 0.85) 55%, rgba(15, 23, 42, 0) 76%);
+      animation: curtainSweep 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes screenEnterRise {
+      0% {
+        opacity: 0;
+        transform: translateY(22px) scale(0.975);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .screen-enter-anim {
+      animation: screenEnterRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #landingScreen,
+      .landing-curtain-ring,
+      .screen-enter-anim,
+      .floating-cta {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -451,11 +624,119 @@
     <video id="webcam" playsinline autoplay muted></video>
     <div class="video-scrim"></div>
 
+    <!-- SCREEN 0: Landing Page Editorial (Acuan Visual + Branding ASN Produktif) -->
+    <section id="landingScreen" class="relative z-40 flex-1 min-h-0 w-full flex flex-col justify-between px-4 sm:px-8 py-4 sm:py-6 overflow-y-auto">
+      <!-- Header Branding Landing -->
+      <header class="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+        <div class="inline-flex items-center gap-2.5 sm:gap-3 bg-white/95 border border-slate-900/10 rounded-2xl px-3 py-1.5 shadow-sm">
+          <img src="./logo-asn-produktif.png" alt="Logo ASN Produktif" class="h-6 sm:h-8 w-auto object-contain" />
+          <span class="h-5 w-px bg-slate-900/15"></span>
+          <span class="text-[11px] sm:text-xs font-extrabold tracking-tight text-slate-800">
+            Inspektorat Kota Padang
+          </span>
+        </div>
+
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#c6f750]/85 border border-slate-900/10 text-[11px] sm:text-xs font-bold text-slate-900 shadow-sm">
+          <span>🎯</span>
+          <span>Edukasi Antikorupsi SD 4–6</span>
+        </div>
+      </header>
+
+      <!-- Main Editorial Canvas -->
+      <div class="landing-hero-inner max-w-4xl w-full mx-auto my-auto py-4 sm:py-6 flex flex-col items-center text-center">
+        <p class="landing-display text-sm sm:text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight mb-4 sm:mb-6">
+          Augmented Reality Game - Inspektorat Kota Padang
+        </p>
+
+        <!-- Hero Headline Stack (Mirip Referensi Visual Grid & Stiker Limau) -->
+        <div class="landing-display relative flex flex-col items-center gap-2 sm:gap-3.5 text-4xl sm:text-6xl md:text-[4.2rem] leading-[1.06] font-bold text-slate-950 select-none">
+          <!-- Baris 1 -->
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+            <span>Berantas</span>
+            <span class="landing-sticker px-3 sm:px-4 py-1 sm:py-1.5 text-[11px] sm:text-sm -rotate-3">
+              Jujur Sejak Dini
+            </span>
+            <svg aria-hidden="true" class="w-5 h-5 sm:w-7 sm:h-7 text-[#9be329] shrink-0" viewBox="0 0 32 32" fill="none">
+              <circle cx="15" cy="17" r="10" stroke="currentColor" stroke-width="2.5" opacity="0.9"/>
+              <circle cx="15" cy="17" r="5.5" stroke="currentColor" stroke-width="2.3"/>
+              <circle cx="15" cy="17" r="2" fill="currentColor"/>
+              <path d="M18 14L26 6M26 6H21.5M26 6V10.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <!-- Baris 2 (Highlighted Marker Block) -->
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 my-0.5 sm:my-1">
+            <span class="landing-highlight-mark">korupsi</span>
+            <span class="landing-sticker px-3 sm:px-4 py-1 sm:py-1.5 text-[11px] sm:text-sm rotate-2">
+              6 Mode AR &amp; Sentuh
+            </span>
+          </div>
+
+          <!-- Baris 3 -->
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3.5">
+            <span>untuk</span>
+            <span class="font-extrabold italic">negeri.</span>
+            <svg aria-hidden="true" class="w-5 h-5 sm:w-7 sm:h-7 text-[#9be329] shrink-0" viewBox="0 0 32 32" fill="none">
+              <circle cx="15" cy="17" r="10" stroke="currentColor" stroke-width="2.5" opacity="0.9"/>
+              <circle cx="15" cy="17" r="5.5" stroke="currentColor" stroke-width="2.3"/>
+              <circle cx="15" cy="17" r="2" fill="currentColor"/>
+              <path d="M18 14L26 6M26 6H21.5M26 6V10.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <!-- Stiker Bawah -->
+          <div class="mt-2 sm:mt-3 flex items-center justify-center gap-2.5">
+            <span class="landing-sticker px-3.5 sm:px-4 py-1 sm:py-1.5 text-[11px] sm:text-sm -rotate-2">
+              Generasi Berintegritas
+            </span>
+          </div>
+        </div>
+
+        <!-- Kotak Ayo Mulai + Animasi -->
+        <div class="mt-7 sm:mt-9 flex flex-col items-center gap-2.5">
+          <button id="btnLandingStart" type="button" class="landing-start-box rounded-2xl px-8 sm:px-11 py-3.5 sm:py-4 flex items-center gap-3.5 cursor-pointer group">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#c6f750] text-slate-950 font-extrabold text-lg transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">
+              ▶
+            </span>
+            <span class="text-left">
+              <span class="block text-base sm:text-xl font-extrabold tracking-tight leading-none">
+                Ayo Mulai
+              </span>
+              <span class="block text-[11px] sm:text-xs font-medium text-lime-200/95 mt-1">
+                Masuk ke Game Kuis AR &amp; Duel 1 vs 1 →
+              </span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer Landing Page -->
+      <footer class="max-w-5xl w-full mx-auto pt-3 border-t border-slate-900/10 text-center shrink-0">
+        <p class="text-[11px] sm:text-xs font-bold text-slate-700 tracking-tight">
+          Kolaborasi Inspektorat Bersama Tim Augmented Reality Game Community
+        </p>
+      </footer>
+    </section>
+
+    <!-- Overlay Animasi Transisi Masuk ke Game -->
+    <div id="landingTransitionOverlay" class="hidden fixed inset-0 z-[70] pointer-events-none flex items-center justify-center">
+      <div class="landing-curtain-ring"></div>
+    </div>
+
     <!-- Top Status Bar (In-flow so it NEVER overlaps screen HUD on small phones) -->
-    <div id="topStatusOverlay" class="relative z-30 shrink-0 w-full px-2.5 sm:px-4 pt-2 pb-1 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
-      <div id="handAlertBadge" class="hidden pointer-events-auto items-center gap-1.5 px-2.5 sm:px-3.5 py-1 rounded-full bg-amber-500/90 text-slate-950 text-[11px] sm:text-xs font-bold shadow-lg">
-        <span class="inline-block w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
-        <span>Mencari tangan...</span>
+    <div id="topStatusOverlay" class="hidden relative z-30 shrink-0 w-full px-2.5 sm:px-4 pt-2 pb-1 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
+      <div class="flex items-center gap-1.5 pointer-events-auto">
+        <div id="topBrandBadge" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/95 border border-slate-900/10 shadow-sm">
+          <img src="./logo-asn-produktif.png" alt="Logo ASN Produktif" class="h-4 sm:h-5 w-auto object-contain" />
+          <span class="hidden md:inline text-[10px] font-extrabold text-[#7d0614] tracking-tight">Inspektorat Kota Padang</span>
+        </div>
+        <button id="btnBackToLanding" type="button" class="glass-pill px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold text-slate-100 hover:bg-white/20 transition cursor-pointer">
+          🏠 Beranda
+        </button>
+        <div id="handAlertBadge" class="hidden items-center gap-1.5 px-2.5 sm:px-3.5 py-1 rounded-full bg-amber-500/90 text-slate-950 text-[11px] sm:text-xs font-bold shadow-lg">
+          <span class="inline-block w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
+          <span>Mencari tangan...</span>
+        </div>
       </div>
 
       <div class="ml-auto flex flex-wrap items-center justify-end gap-1.5 pointer-events-auto">
@@ -479,10 +760,15 @@
     </div>
 
     <!-- SCREEN 1: Layar Awal (Dashboard & Pilih Mode) -->
-    <section id="startScreen" class="relative z-20 flex-1 min-h-0 w-full flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <section id="startScreen" class="hidden relative z-20 flex-1 min-h-0 w-full flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
       <div class="glass-panel max-w-2xl w-full rounded-3xl p-4 sm:p-7 text-center my-auto max-h-[90dvh] overflow-y-auto">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[11px] sm:text-xs font-bold mb-2">
-          Pendidikan Pancasila • SD Kelas 4–6 • PWA Siap HP
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-2">
+          <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-white shadow-sm border border-[#7d0614]/15">
+            <img src="./logo-asn-produktif.png" alt="Logo ASN Produktif" class="h-4 sm:h-5 w-auto object-contain" />
+          </span>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[11px] sm:text-xs font-bold">
+            Inspektorat Kota Padang • Pendidikan Pancasila SD 4–6
+          </div>
         </div>
         <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-white mb-1.5">
           Petualangan AR Anti Korupsi
@@ -1124,6 +1410,12 @@
       const canvasEl = document.getElementById('arCanvas');
       const ctx = canvasEl.getContext('2d');
 
+      const landingScreen = document.getElementById('landingScreen');
+      const landingTransitionOverlay = document.getElementById('landingTransitionOverlay');
+      const topStatusOverlay = document.getElementById('topStatusOverlay');
+      const btnLandingStart = document.getElementById('btnLandingStart');
+      const btnBackToLanding = document.getElementById('btnBackToLanding');
+
       const startScreen = document.getElementById('startScreen');
       const guideScreen = document.getElementById('guideScreen');
       const gameScreen = document.getElementById('gameScreen');
@@ -1304,7 +1596,7 @@
       };
 
       const state = {
-        screen: 'start', // 'start' | 'guide' | 'play' | 'versus' | 'end'
+        screen: 'landing', // 'landing' | 'start' | 'guide' | 'play' | 'versus' | 'end'
         playerCount: 1, // 1 (Solo) | 2 (1 vs 1 Split)
         gameMode: 'slice',
         playerName: '',
@@ -1859,11 +2151,25 @@
       // =========================================================
       function showScreen(name) {
         state.screen = name;
+        const isLanding = name === 'landing';
+        landingScreen.classList.toggle('hidden', !isLanding);
+        topStatusOverlay.classList.toggle('hidden', isLanding);
+        if (btnBackToLanding) {
+          btnBackToLanding.classList.toggle('hidden', name !== 'start');
+        }
         startScreen.classList.toggle('hidden', name !== 'start');
         guideScreen.classList.toggle('hidden', name !== 'guide');
         gameScreen.classList.toggle('hidden', name !== 'play');
         versusScreen.classList.toggle('hidden', name !== 'versus');
         endScreen.classList.toggle('hidden', name !== 'end');
+        if (themeMetaEl) {
+          if (isLanding) {
+            themeMetaEl.setAttribute('content', '#ffffff');
+          } else {
+            const curTheme = gameRootEl.getAttribute('data-theme') === 'v2' ? 'v2' : 'v1';
+            themeMetaEl.setAttribute('content', curTheme === 'v2' ? '#f5f0e6' : '#0f3d3e');
+          }
+        }
       }
 
       function renderStartModeGrid() {
@@ -3742,10 +4048,49 @@
         if (toggleThemeBtn) {
           toggleThemeBtn.textContent = next === 'v2' ? '🎨 Tampilan 2' : '🎨 Tampilan 1';
         }
-        if (themeMetaEl) {
+        if (themeMetaEl && state.screen !== 'landing') {
           themeMetaEl.setAttribute('content', next === 'v2' ? '#f5f0e6' : '#0f3d3e');
         }
         try { localStorage.setItem(STORAGE_THEME_KEY, next); } catch (_) {}
+      }
+
+      function launchFromLanding() {
+        if (landingScreen.classList.contains('landing-launching')) return;
+        soundEngine.unlock();
+        soundEngine.playGrab();
+
+        landingScreen.classList.add('landing-launching');
+        landingTransitionOverlay.classList.remove('hidden');
+
+        setTimeout(() => {
+          showScreen('start');
+          const startCard = startScreen.querySelector('.glass-panel');
+          if (startCard) {
+            startCard.classList.remove('screen-enter-anim');
+            void startCard.offsetWidth;
+            startCard.classList.add('screen-enter-anim');
+          }
+          topStatusOverlay.classList.remove('screen-enter-anim');
+          void topStatusOverlay.offsetWidth;
+          topStatusOverlay.classList.add('screen-enter-anim');
+          soundEngine.playCorrect();
+        }, 320);
+
+        setTimeout(() => {
+          landingScreen.classList.remove('landing-launching');
+          landingTransitionOverlay.classList.add('hidden');
+        }, 700);
+      }
+
+      if (btnLandingStart) {
+        btnLandingStart.addEventListener('click', launchFromLanding);
+      }
+
+      if (btnBackToLanding) {
+        btnBackToLanding.addEventListener('click', () => {
+          landingScreen.classList.remove('landing-launching');
+          showScreen('landing');
+        });
       }
 
       if (toggleThemeBtn) {
@@ -3766,6 +4111,8 @@
       } catch (_) {
         applyTheme('v1');
       }
+
+      showScreen('landing');
 
       // Initialize mode cards, top 3 strip, and independent render loop
       renderStartModeGrid();
