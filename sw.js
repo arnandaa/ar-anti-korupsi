@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ar-antikorupsi-v13';
+const CACHE_NAME = 'ar-antikorupsi-v14';
 const APP_SHELL = [
   './',
   './index.html',

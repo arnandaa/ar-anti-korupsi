@@ -950,6 +950,23 @@
       color: #f8fafc !important;
     }
 
+    .landing-watch-btn {
+      background: #ffffff;
+      color: #0f172a !important;
+      border: 2px solid #0f172a;
+      box-shadow: 0 4px 0 #cbd5e1;
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .landing-watch-btn:hover {
+      background: #ecfccb;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #84cc16;
+    }
+    .landing-watch-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 0 #cbd5e1;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       #landingScreen,
       .landing-curtain-ring,
@@ -980,123 +997,82 @@
         </div>
       </header>
 
-      <!-- Main Editorial Canvas (Asimetris 2 Kolom di Desktop, Rapi Vertikal di HP) -->
-      <div class="landing-hero-inner max-w-6xl w-full mx-auto my-auto py-3 sm:py-4 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8">
-        <!-- Kolom Kiri: Headline + Stiker + Ayo Mulai -->
-        <div class="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left">
-          <p class="landing-display text-sm sm:text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight mb-3 sm:mb-5">
-            Augmented Reality Game - Inspektorat Kota Padang
-          </p>
+      <!-- Main Editorial Canvas (Lapang & Bersih di HP maupun Desktop) -->
+      <div class="landing-hero-inner max-w-4xl w-full mx-auto my-auto py-4 sm:py-6 flex flex-col items-center text-center">
+        <p class="landing-display text-sm sm:text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight mb-4 sm:mb-6">
+          Augmented Reality Game - Inspektorat Kota Padang
+        </p>
 
-          <!-- Hero Headline Stack (Mirip Referensi Visual Grid & Stiker Limau) -->
-          <div class="landing-display relative flex flex-col items-center lg:items-start gap-2 sm:gap-3 text-4xl sm:text-5xl xl:text-[3.85rem] leading-[1.06] font-bold text-slate-950 select-none">
-            <!-- Baris 1 -->
-            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3.5">
-              <span>Berantas</span>
-              <span class="landing-sticker px-3 sm:px-4 py-1 sm:py-1.5 text-[11px] sm:text-sm -rotate-3">
-                Jujur Sejak Dini
-              </span>
-              <svg aria-hidden="true" class="w-5 h-5 sm:w-7 sm:h-7 text-[#9be329] shrink-0" viewBox="0 0 32 32" fill="none">
-                <circle cx="15" cy="17" r="10" stroke="currentColor" stroke-width="2.5" opacity="0.9"/>
-                <circle cx="15" cy="17" r="5.5" stroke="currentColor" stroke-width="2.3"/>
-                <circle cx="15" cy="17" r="2" fill="currentColor"/>
-                <path d="M18 14L26 6M26 6H21.5M26 6V10.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-
-            <!-- Baris 2 (Highlighted Marker Block + Typing + Goresan) -->
-            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3.5 my-0.5 sm:my-1">
-              <span id="landingKorupsiBox" class="landing-highlight-mark is-slashed">
-                <span class="invisible select-none" aria-hidden="true">korupsi</span>
-                <span id="landingKorupsiTyped" class="landing-korupsi-layer">korupsi</span>
-                <svg class="landing-slash-svg" viewBox="0 0 220 48" preserveAspectRatio="none" aria-hidden="true">
-                  <path class="landing-slash-path" d="M6 31 C 64 23, 148 18, 214 15" />
-                </svg>
-              </span>
-              <span class="landing-sticker px-3 sm:px-4 py-1 sm:py-1.5 text-[11px] sm:text-sm rotate-2">
-                6 Mode AR &amp; Sentuh
-              </span>
-            </div>
-
-            <!-- Baris 3 -->
-            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3.5">
-              <span>untuk</span>
-              <span class="font-extrabold italic">negeri.</span>
-              <svg aria-hidden="true" class="w-5 h-5 sm:w-7 sm:h-7 text-[#9be329] shrink-0" viewBox="0 0 32 32" fill="none">
-                <circle cx="15" cy="17" r="10" stroke="currentColor" stroke-width="2.5" opacity="0.9"/>
-                <circle cx="15" cy="17" r="5.5" stroke="currentColor" stroke-width="2.3"/>
-                <circle cx="15" cy="17" r="2" fill="currentColor"/>
-                <path d="M18 14L26 6M26 6H21.5M26 6V10.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-
-            <!-- Stiker Bawah -->
-            <div class="mt-2 sm:mt-2.5 flex items-center justify-center lg:justify-start gap-2.5">
-              <span class="landing-sticker px-3.5 sm:px-4 py-1 sm:py-1.5 text-[11px] sm:text-sm -rotate-2">
-                Generasi Berintegritas
-              </span>
-            </div>
+        <!-- Hero Headline Stack (Mirip Referensi Visual Grid & Stiker Limau) -->
+        <div class="landing-display relative flex flex-col items-center gap-2 sm:gap-3.5 text-4xl sm:text-6xl md:text-[4.2rem] leading-[1.06] font-bold text-slate-950 select-none">
+          <!-- Baris 1 -->
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+            <span>Berantas</span>
+            <span class="landing-sticker px-3 sm:px-4 py-1 sm:py-1.5 text-[11px] sm:text-sm -rotate-3">
+              Jujur Sejak Dini
+            </span>
+            <svg aria-hidden="true" class="w-5 h-5 sm:w-7 sm:h-7 text-[#9be329] shrink-0" viewBox="0 0 32 32" fill="none">
+              <circle cx="15" cy="17" r="10" stroke="currentColor" stroke-width="2.5" opacity="0.9"/>
+              <circle cx="15" cy="17" r="5.5" stroke="currentColor" stroke-width="2.3"/>
+              <circle cx="15" cy="17" r="2" fill="currentColor"/>
+              <path d="M18 14L26 6M26 6H21.5M26 6V10.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
           </div>
 
-          <!-- Kotak Ayo Mulai + Animasi -->
-          <div class="mt-6 sm:mt-8 flex flex-col items-center lg:items-start gap-2.5">
-            <button id="btnLandingStart" type="button" class="landing-start-box rounded-2xl px-8 sm:px-10 py-3.5 sm:py-4 flex items-center gap-3.5 cursor-pointer group">
-              <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#c6f750] text-slate-950 font-extrabold text-lg transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">
-                ▶
-              </span>
-              <span class="text-left">
-                <span class="block text-base sm:text-xl font-extrabold tracking-tight leading-none">
-                  Ayo Mulai
-                </span>
-                <span class="block text-[11px] sm:text-xs font-medium text-lime-200/95 mt-1">
-                  Masuk ke Game Kuis AR &amp; Duel 1 vs 1 →
-                </span>
-              </span>
-            </button>
+          <!-- Baris 2 (Highlighted Marker Block + Typing + Goresan) -->
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 my-0.5 sm:my-1">
+            <span id="landingKorupsiBox" class="landing-highlight-mark is-slashed">
+              <span class="invisible select-none" aria-hidden="true">korupsi</span>
+              <span id="landingKorupsiTyped" class="landing-korupsi-layer">korupsi</span>
+              <svg class="landing-slash-svg" viewBox="0 0 220 48" preserveAspectRatio="none" aria-hidden="true">
+                <path class="landing-slash-path" d="M6 31 C 64 23, 148 18, 214 15" />
+              </svg>
+            </span>
+            <span class="landing-sticker px-3 sm:px-4 py-1 sm:py-1.5 text-[11px] sm:text-sm rotate-2">
+              6 Mode AR &amp; Sentuh
+            </span>
+          </div>
+
+          <!-- Baris 3 -->
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3.5">
+            <span>untuk</span>
+            <span class="font-extrabold italic">negeri.</span>
+            <svg aria-hidden="true" class="w-5 h-5 sm:w-7 sm:h-7 text-[#9be329] shrink-0" viewBox="0 0 32 32" fill="none">
+              <circle cx="15" cy="17" r="10" stroke="currentColor" stroke-width="2.5" opacity="0.9"/>
+              <circle cx="15" cy="17" r="5.5" stroke="currentColor" stroke-width="2.3"/>
+              <circle cx="15" cy="17" r="2" fill="currentColor"/>
+              <path d="M18 14L26 6M26 6H21.5M26 6V10.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <!-- Stiker Bawah -->
+          <div class="mt-2 sm:mt-3 flex items-center justify-center gap-2.5">
+            <span class="landing-sticker px-3.5 sm:px-4 py-1 sm:py-1.5 text-[11px] sm:text-sm -rotate-2">
+              Generasi Berintegritas
+            </span>
           </div>
         </div>
 
-        <!-- Kolom Kanan: Modul Smartphone Preview Video Tutorial 9:16 -->
-        <div class="lg:col-span-5 flex flex-col items-center justify-center">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#c6f750] border border-slate-900/15 text-[11px] font-extrabold text-slate-900 shadow-sm mb-2.5">
+        <!-- Kotak Ayo Mulai + Tombol Tonton Sebelum Mulai -->
+        <div class="mt-7 sm:mt-8 flex flex-col items-center gap-3">
+          <button id="btnLandingStart" type="button" class="landing-start-box rounded-2xl px-8 sm:px-11 py-3.5 sm:py-4 flex items-center gap-3.5 cursor-pointer group">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#c6f750] text-slate-950 font-extrabold text-lg transition-transform duration-200 group-hover:scale-110 group-hover:rotate-6">
+              ▶
+            </span>
+            <span class="text-left">
+              <span class="block text-base sm:text-xl font-extrabold tracking-tight leading-none">
+                Ayo Mulai
+              </span>
+              <span class="block text-[11px] sm:text-xs font-medium text-lime-200/95 mt-1">
+                Masuk ke Game Kuis AR &amp; Duel 1 vs 1 →
+              </span>
+            </span>
+          </button>
+
+          <button id="btnOpenTutorialModal" type="button" class="landing-watch-btn rounded-2xl px-5 sm:px-6 py-2.5 inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold cursor-pointer">
             <span>🎬</span>
-            <span>Panduan Cara Bermain (9:16)</span>
-          </div>
-
-          <div class="landing-phone-shell w-[224px] sm:w-[248px] lg:w-[272px]">
-            <div class="landing-phone-screen">
-              <!-- Dynamic Notch Smartphone -->
-              <div class="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-20 w-20 h-3.5 bg-[#0f172a] rounded-b-xl flex items-center justify-center">
-                <span class="w-7 h-1 rounded-full bg-slate-700"></span>
-              </div>
-
-              <video
-                id="landingTutorialVideo"
-                src="./tutorial-preview.mp4"
-                poster="./tutorial-poster.jpg"
-                autoplay
-                muted
-                loop
-                playsinline
-                preload="metadata"
-                class="w-full h-full object-cover block cursor-pointer"
-              ></video>
-
-              <!-- Kontrol Cepat Video di Dalam Modul HP -->
-              <div class="absolute bottom-2.5 inset-x-2.5 z-20 flex items-center justify-between gap-1.5">
-                <button id="btnToggleVideoMute" type="button" class="px-2.5 py-1 rounded-full bg-slate-950/85 border border-lime-400/75 text-white text-[10px] font-bold shadow cursor-pointer hover:bg-slate-900 transition">
-                  🔇 Nyalakan Suara
-                </button>
-                <button id="btnToggleVideoPlay" type="button" aria-label="Jeda atau Putar Video" class="w-7 h-7 rounded-full bg-slate-950/85 border border-white/25 text-lime-300 text-[11px] font-extrabold flex items-center justify-center shadow cursor-pointer hover:bg-slate-900 transition">
-                  ⏸
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <p class="mt-2 text-[11px] font-semibold text-slate-600 text-center">
-            Ketuk layar HP untuk dengarkan panduan 6 mode AR
-          </p>
+            <span>Tonton Sebelum Mulai</span>
+          </button>
         </div>
       </div>
 
@@ -1111,6 +1087,49 @@
     <!-- Overlay Animasi Transisi Masuk ke Game -->
     <div id="landingTransitionOverlay" class="hidden fixed inset-0 z-[70] pointer-events-none flex items-center justify-center">
       <div class="landing-curtain-ring"></div>
+    </div>
+
+    <!-- MODAL VIDEO SMARTPHONE: Tonton Sebelum Mulai -->
+    <div id="tutorialVideoModal" class="hidden fixed inset-0 z-[75] bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-3 sm:p-5">
+      <div class="w-[min(82vw,310px)] flex items-center justify-between gap-2 mb-2.5">
+        <span class="px-3 py-1 rounded-full bg-[#c6f750] border border-slate-900/20 text-[11px] font-extrabold text-slate-950 shadow">
+          🎬 Tutorial Cara Bermain
+        </span>
+        <button id="btnCloseTutorialModal" type="button" class="px-3 py-1 rounded-full bg-white text-slate-950 text-xs font-extrabold border border-slate-300 shadow hover:bg-slate-100 cursor-pointer">
+          Tutup ✕
+        </button>
+      </div>
+
+      <div class="landing-phone-shell w-[min(76vw,290px,calc(66dvh*9/16))]">
+        <div class="landing-phone-screen">
+          <div class="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-20 w-20 h-3.5 bg-[#0f172a] rounded-b-xl flex items-center justify-center">
+            <span class="w-7 h-1 rounded-full bg-slate-700"></span>
+          </div>
+
+          <video
+            id="landingTutorialVideo"
+            src="./tutorial-preview.mp4"
+            poster="./tutorial-poster.jpg"
+            loop
+            playsinline
+            preload="none"
+            class="w-full h-full object-cover block cursor-pointer"
+          ></video>
+
+          <div class="absolute bottom-2.5 inset-x-2.5 z-20 flex items-center justify-between gap-1.5">
+            <button id="btnToggleVideoMute" type="button" class="px-2.5 py-1 rounded-full bg-slate-950/85 border border-lime-400/75 text-xs font-bold shadow cursor-pointer hover:bg-slate-900 transition">
+              🔊 Suara Aktif
+            </button>
+            <button id="btnToggleVideoPlay" type="button" aria-label="Jeda atau Putar Video" class="w-8 h-8 rounded-full bg-slate-950/85 border border-white/25 text-lime-300 text-xs font-extrabold flex items-center justify-center shadow cursor-pointer hover:bg-slate-900 transition">
+              ⏸
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button id="btnModalStartGame" type="button" class="mt-3 px-6 py-2.5 rounded-2xl bg-[#c6f750] hover:bg-[#b5eb3e] text-slate-950 font-extrabold text-xs sm:text-sm border-2 border-slate-950 shadow-lg cursor-pointer transition">
+        ▶ Ayo Mulai Sekarang →
+      </button>
     </div>
 
     <!-- Top Status Bar (In-flow so it NEVER overlaps screen HUD on small phones) -->
@@ -1813,6 +1832,10 @@
       const landingKorupsiBox = document.getElementById('landingKorupsiBox');
       const landingKorupsiTyped = document.getElementById('landingKorupsiTyped');
       const landingFooterTyped = document.getElementById('landingFooterTyped');
+      const btnOpenTutorialModal = document.getElementById('btnOpenTutorialModal');
+      const tutorialVideoModal = document.getElementById('tutorialVideoModal');
+      const btnCloseTutorialModal = document.getElementById('btnCloseTutorialModal');
+      const btnModalStartGame = document.getElementById('btnModalStartGame');
       const landingTutorialVideo = document.getElementById('landingTutorialVideo');
       const btnToggleVideoMute = document.getElementById('btnToggleVideoMute');
       const btnToggleVideoPlay = document.getElementById('btnToggleVideoPlay');
@@ -2581,14 +2604,8 @@
         if (typeof syncLandingTypingLoops === 'function') {
           syncLandingTypingLoops(isLanding);
         }
-        if (landingTutorialVideo) {
-          if (isLanding) {
-            landingTutorialVideo.play().catch(() => {});
-          } else {
-            landingTutorialVideo.pause();
-            landingTutorialVideo.muted = true;
-            if (btnToggleVideoMute) btnToggleVideoMute.textContent = '🔇 Nyalakan Suara';
-          }
+        if (!isLanding && typeof closeTutorialModal === 'function') {
+          closeTutorialModal();
         }
       }
 
@@ -4412,8 +4429,6 @@
               }
             });
           }
-        } else if (state.screen === 'landing' && landingTutorialVideo) {
-          landingTutorialVideo.play().catch(() => {});
         } else if (state.screen === 'play') {
           if (!state.isLocked) startActiveTimer();
           if (soundEngine.isEnabled()) soundEngine.startBgm();
@@ -4593,20 +4608,69 @@
         landingTypingState.footerLoopId = setInterval(playFooterTypingCycle, 10000);
       }
 
+      function syncVideoBadges() {
+        if (!landingTutorialVideo) return;
+        if (btnToggleVideoMute) {
+          btnToggleVideoMute.textContent = landingTutorialVideo.muted ? '🔇 Nyalakan Suara' : '🔊 Suara Aktif';
+        }
+        if (btnToggleVideoPlay) {
+          btnToggleVideoPlay.textContent = landingTutorialVideo.paused ? '▶' : '⏸';
+        }
+      }
+
+      function closeTutorialModal() {
+        if (tutorialVideoModal) tutorialVideoModal.classList.add('hidden');
+        if (landingTutorialVideo) {
+          landingTutorialVideo.pause();
+          landingTutorialVideo.muted = true;
+        }
+        syncVideoBadges();
+      }
+
+      function openTutorialModal() {
+        if (!tutorialVideoModal || !landingTutorialVideo) return;
+        tutorialVideoModal.classList.remove('hidden');
+        landingTutorialVideo.currentTime = 0;
+        landingTutorialVideo.muted = false;
+        const p = landingTutorialVideo.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            landingTutorialVideo.muted = true;
+            landingTutorialVideo.play().catch(() => {});
+            syncVideoBadges();
+          });
+        }
+        syncVideoBadges();
+      }
+
+      if (btnOpenTutorialModal) {
+        btnOpenTutorialModal.addEventListener('click', openTutorialModal);
+      }
+      if (btnCloseTutorialModal) {
+        btnCloseTutorialModal.addEventListener('click', closeTutorialModal);
+      }
+      if (tutorialVideoModal) {
+        tutorialVideoModal.addEventListener('click', (e) => {
+          if (e.target === tutorialVideoModal) closeTutorialModal();
+        });
+      }
+      if (btnModalStartGame) {
+        btnModalStartGame.addEventListener('click', () => {
+          closeTutorialModal();
+          launchFromLanding();
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && tutorialVideoModal && !tutorialVideoModal.classList.contains('hidden')) {
+          closeTutorialModal();
+        }
+      });
+
       if (btnLandingStart) {
         btnLandingStart.addEventListener('click', launchFromLanding);
       }
 
       if (landingTutorialVideo) {
-        const syncVideoBadges = () => {
-          if (btnToggleVideoMute) {
-            btnToggleVideoMute.textContent = landingTutorialVideo.muted ? '🔇 Nyalakan Suara' : '🔊 Suara Aktif';
-          }
-          if (btnToggleVideoPlay) {
-            btnToggleVideoPlay.textContent = landingTutorialVideo.paused ? '▶' : '⏸';
-          }
-        };
-
         const toggleMute = () => {
           landingTutorialVideo.muted = !landingTutorialVideo.muted;
           if (landingTutorialVideo.paused) {
