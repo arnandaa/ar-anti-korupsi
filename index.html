@@ -633,6 +633,7 @@
                 <th class="py-2.5 px-3 font-bold">#</th>
                 <th class="py-2.5 px-3 font-bold">Nama</th>
                 <th class="py-2.5 px-3 font-bold">Kelas</th>
+                <th class="py-2.5 px-3 font-bold">Mode</th>
                 <th class="py-2.5 px-3 font-bold">Skor</th>
                 <th class="py-2.5 px-3 font-bold">Benar</th>
                 <th class="py-2.5 px-3 font-bold">Salah</th>
@@ -886,7 +887,7 @@
       // 2. KONFIGURASI GOOGLE SHEETS, DOM & STATE
       // =========================================================
       // Tempel URL Web App Google Apps Script di sini jika ingin langsung aktif untuk semua siswa di Blogger:
-      const DEFAULT_SHEETS_URL = '';
+      const DEFAULT_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyKWt-Cqqnb2S_Mn4b5IShKOFu1heBLbFRNi9O49GPCHLbiYWFD88eWvLif2FTXDNBoow/exec';
       const STORAGE_RECORDS_KEY = 'ar_antikorupsi_records_v1';
       const STORAGE_SHEETS_URL_KEY = 'ar_antikorupsi_sheets_url_v1';
 
@@ -1538,7 +1539,7 @@
       async function openLeaderboardModal() {
         leaderboardModal.classList.remove('hidden');
         sheetsUrlInput.value = getSheetsUrl();
-        leaderboardTableBody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-300">Memuat data skor...</td></tr>';
+        leaderboardTableBody.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-300">Memuat data skor...</td></tr>';
 
         const { records, source } = await fetchLeaderboardRecords();
         state.cachedRecords = records;
@@ -1588,18 +1589,20 @@
         }
 
         if (!records.length) {
-          leaderboardTableBody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-300">Belum ada pemain yang menyelesaikan permainan.</td></tr>';
+          leaderboardTableBody.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-300">Belum ada pemain yang menyelesaikan permainan.</td></tr>';
           return;
         }
 
         leaderboardTableBody.innerHTML = records.map((r, idx) => {
           const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`;
           const isCurrent = state.currentRecord && r.id === state.currentRecord.id;
+          const modeTxt = r.gameMode || 'Solo';
           return `
             <tr class="${isCurrent ? 'bg-emerald-500/20' : 'hover:bg-white/5'}">
               <td class="py-2.5 px-3 font-extrabold">${medal}</td>
               <td class="py-2.5 px-3 font-bold text-white">${escapeHtml(r.playerName)}</td>
               <td class="py-2.5 px-3 text-slate-300">${escapeHtml(r.playerClass || '-')}</td>
+              <td class="py-2.5 px-3 text-[11px] text-purple-200">${escapeHtml(modeTxt)}</td>
               <td class="py-2.5 px-3 font-extrabold text-emerald-300">${Number(r.score || 0)}</td>
               <td class="py-2.5 px-3 text-emerald-200">${Number(r.correctCount || 0)}</td>
               <td class="py-2.5 px-3 text-rose-300">${Number(r.wrongCount || 0)}</td>
@@ -1613,7 +1616,7 @@
         const records = state.cachedRecords.length ? state.cachedRecords : sortRecords(loadLocalRecords());
         if (!records.length) return;
 
-        const headers = ['Peringkat', 'Nama', 'Kelas', 'Skor', 'Benar', 'Salah', 'Akurasi (%)', 'Waktu', 'Waktu (ms)', 'Rata-rata (dtk/soal)', 'Tanggal'];
+        const headers = ['Peringkat', 'Nama', 'Kelas', 'Mode', 'Skor', 'Benar', 'Salah', 'Akurasi (%)', 'Waktu', 'Waktu (ms)', 'Rata-rata (dtk/soal)', 'Tanggal'];
         const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
         const lines = [headers.map(csvCell).join(',')];
 
@@ -1622,6 +1625,7 @@
             idx + 1,
             r.playerName,
             r.playerClass || '-',
+            r.gameMode || 'Solo',
             r.score,
             r.correctCount,
             r.wrongCount,
@@ -2290,36 +2294,47 @@
         let rankIdx = sortedAll.findIndex((r) => r.id === record.id);
         if (rankIdx < 0) rankIdx = total - 1;
         const rank = rankIdx + 1;
-        const topPct = Math.max(1, Math.ceil((rank / total) * 100));
 
-        rankPositionHeadline.textContent = `Peringkat #${rank} dari ${total} Pemain`;
-        rankPercentileBadge.textContent = rank === 1 ? '🏆 Juara #1!' : `Top ${topPct}%`;
+        const otherCount = Math.max(0, total - 1);
+        const beatenCount = Math.max(0, total - rank);
+        const betterPct = otherCount === 0 ? 100 : Math.round((beatenCount / otherCount) * 100);
+
+        // Speed ranking across all players (fastest durationMs = #1)
+        const bySpeed = [...sortedAll].sort((a, b) => Number(a.durationMs || 0) - Number(b.durationMs || 0));
+        let speedIdx = bySpeed.findIndex((r) => r.id === record.id);
+        if (speedIdx < 0) speedIdx = total - 1;
+        const speedRank = speedIdx + 1;
+        const speedBeatPct = otherCount === 0 ? 100 : Math.round(((total - speedRank) / otherCount) * 100);
+
+        rankPositionHeadline.textContent = `Kamu berada di nomor ${rank} dari total ${total} pemain`;
+        rankPercentileBadge.textContent = otherCount === 0
+          ? 'Pemain #1 Pertama!'
+          : `Lebih bagus dari ${betterPct}% pemain`;
 
         const avgScore = Math.round(sortedAll.reduce((s, r) => s + Number(r.score || 0), 0) / total);
         const avgMs = Math.round(sortedAll.reduce((s, r) => s + Number(r.durationMs || 0), 0) / total);
         const scoreDiff = record.score - avgScore;
         const timeDiffSec = Math.round((avgMs - record.durationMs) / 1000);
 
-        const scoreMsg = scoreDiff >= 0
-          ? `<strong class="text-emerald-300">+${scoreDiff} poin</strong> di atas rata-rata (${avgScore})`
-          : `<strong class="text-amber-300">${Math.abs(scoreDiff)} poin</strong> di bawah rata-rata (${avgScore})`;
-        const timeMsg = timeDiffSec >= 0
-          ? `<strong class="text-sky-300">${timeDiffSec} dtk lebih cepat</strong> dari rata-rata (${formatDuration(avgMs)})`
-          : `<strong class="text-amber-200">${Math.abs(timeDiffSec)} dtk lebih lama</strong> dari rata-rata (${formatDuration(avgMs)})`;
+        const betterLine = otherCount === 0
+          ? 'Kamu pemain pertama yang tercatat di papan skor.'
+          : `Skormu lebih bagus dari <strong class="text-emerald-300">${betterPct}% pemain</strong> (${beatenCount} dari ${otherCount} pemain lain) • ${scoreDiff >= 0 ? `+${scoreDiff} poin di atas` : `${Math.abs(scoreDiff)} poin di bawah`} rata-rata (${avgScore}).`;
 
-        let leaderMsg = 'Pertahankan posisi puncak!';
+        const speedLine = `Waktu penyelesaianmu <strong class="text-sky-300">${record.durationFormatted}</strong> (${record.avgQuestionSec} dtk/soal) — tercepat <strong class="text-sky-300">nomor ${speedRank} dari ${total} pemain</strong>${otherCount > 0 ? ` (${speedBeatPct}% lebih cepat, ${timeDiffSec >= 0 ? `${timeDiffSec} dtk lebih cepat dari` : `${Math.abs(timeDiffSec)} dtk lebih lama dari`} rata-rata ${formatDuration(avgMs)})` : ''}.`;
+
+        let leaderMsg = '🏆 Kamu berada di posisi puncak!';
         if (rank > 1 && sortedAll[0]) {
           const leader = sortedAll[0];
           const gapScore = Number(leader.score || 0) - record.score;
           if (gapScore > 0) {
-            leaderMsg = `Kurang <strong>${gapScore} poin</strong> untuk menyamai Peringkat #1 (${escapeHtml(leader.playerName)} — ${leader.score} poin / ${escapeHtml(leader.durationFormatted || formatDuration(leader.durationMs))}).`;
+            leaderMsg = `Kurang <strong>${gapScore} poin</strong> untuk menyusul nomor 1 (${escapeHtml(leader.playerName)} — ${leader.score} poin).`;
           } else {
             const gapSec = Math.max(1, Math.ceil((record.durationMs - Number(leader.durationMs || 0)) / 1000));
-            leaderMsg = `Skor sama dengan Peringkat #1 (${escapeHtml(leader.playerName)})! Hanya kalah cepat <strong>${gapSec} detik</strong>.`;
+            leaderMsg = `Skor sama dengan nomor 1 (${escapeHtml(leader.playerName)})! Hanya selisih waktu <strong>${gapSec} detik</strong>.`;
           }
         }
 
-        rankComparisonDetails.innerHTML = `${scoreMsg} • ${timeMsg}.<br/>${leaderMsg}`;
+        rankComparisonDetails.innerHTML = `${betterLine}<br/>${speedLine}<br/>${leaderMsg}`;
       }
 
       function renderEndScreenDetails(record, sortedAll) {

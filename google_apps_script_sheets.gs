@@ -1,18 +1,10 @@
 /**
- * Google Apps Script — Rekap Skor Game AR Anti Korupsi
- *
- * Cara pasang (1 menit):
- * 1. Buka Google Sheets baru -> menu Extensions (Ekstensi) -> Apps Script.
- * 2. Hapus kode bawaan, tempel seluruh isi file ini, lalu klik Save.
- * 3. Klik Deploy -> New deployment -> pilih Type: Web app.
- *    - Execute as: Me
- *    - Who has access: Anyone
- * 4. Klik Deploy -> Authorize access -> salin Web app URL.
- * 5. Tempel URL tersebut ke tombol "Link Google Sheets" di Papan Skor game
- *    (atau ke konstanta DEFAULT_SHEETS_URL di dalam index.html sebelum upload ke Blogger).
+ * Google Apps Script — Rekap Skor & Analisa Game AR Anti Korupsi
+ * Mendukung pemain Solo maupun Duel 1 vs 1.
  */
 
 const SHEET_NAME = 'RekapSkorAR';
+const RANK_SHEET_NAME = 'PapanPeringkat';
 
 function getOrCreateSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -21,25 +13,106 @@ function getOrCreateSheet_() {
     sheet = ss.insertSheet(SHEET_NAME);
   }
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow([
-      'Timestamp',
+    const headers = [
+      'Waktu Main',
       'ID Sesi',
-      'Nama',
+      'Nama Pemain',
       'Kelas',
+      'Mode Permainan',
+      'Kategori',
       'Skor',
       'Benar',
       'Salah',
       'Total Soal',
       'Akurasi (%)',
       'Waktu (ms)',
-      'Waktu',
+      'Waktu Selesai',
       'Rata-rata (dtk/soal)',
       'Ringkasan Nilai',
       'Detail Salah'
-    ]);
-    sheet.getRange(1, 1, 1, 14).setFontWeight('bold');
+    ];
+    sheet.appendRow(headers);
+    const headerRange = sheet.getRange(1, 1, 1, headers.length);
+    headerRange
+      .setFontWeight('bold')
+      .setBackground('#0f3d3e')
+      .setFontColor('#ffffff')
+      .setHorizontalAlignment('center');
+    sheet.setFrozenRows(1);
+    sheet.setColumnWidths(1, 4, 150);
+    sheet.setColumnWidth(5, 160);
+    sheet.setColumnWidth(6, 95);
+    sheet.setColumnWidths(7, 8, 105);
+    sheet.setColumnWidths(15, 2, 260);
   }
   return sheet;
+}
+
+function updateLeaderboardTab_(rawSheet) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let rankSheet = ss.getSheetByName(RANK_SHEET_NAME);
+  if (!rankSheet) {
+    rankSheet = ss.insertSheet(RANK_SHEET_NAME);
+  }
+  const lastRow = rawSheet.getLastRow();
+  rankSheet.clearContents();
+
+  const headers = [
+    'Peringkat',
+    'Nama Pemain',
+    'Kelas',
+    'Kategori',
+    'Mode Permainan',
+    'Skor',
+    'Benar',
+    'Salah',
+    'Akurasi (%)',
+    'Waktu Selesai',
+    'Lebih Bagus Dari (%)'
+  ];
+  rankSheet.appendRow(headers);
+  rankSheet.getRange(1, 1, 1, headers.length)
+    .setFontWeight('bold')
+    .setBackground('#065f46')
+    .setFontColor('#ffffff')
+    .setHorizontalAlignment('center');
+  rankSheet.setFrozenRows(1);
+
+  if (lastRow <= 1) return;
+
+  const rows = rawSheet.getRange(2, 1, lastRow - 1, 16).getValues();
+  rows.sort(function (a, b) {
+    const scoreDiff = Number(b[6] || 0) - Number(a[6] || 0);
+    if (scoreDiff !== 0) return scoreDiff;
+    return Number(a[11] || 0) - Number(b[11] || 0);
+  });
+
+  const total = rows.length;
+  const out = rows.map(function (r, idx) {
+    const rank = idx + 1;
+    const betterPct = total <= 1 ? 100 : Math.round(((total - rank) / (total - 1)) * 100);
+    return [
+      rank,
+      r[2],
+      r[3],
+      r[5],
+      r[4],
+      Number(r[6] || 0),
+      Number(r[7] || 0),
+      Number(r[8] || 0),
+      Number(r[10] || 0),
+      r[12],
+      betterPct + '%'
+    ];
+  });
+
+  rankSheet.getRange(2, 1, out.length, headers.length).setValues(out);
+  rankSheet.autoResizeColumns(1, headers.length);
+}
+
+function setupSpreadsheetFormat() {
+  const sheet = getOrCreateSheet_();
+  updateLeaderboardTab_(sheet);
 }
 
 function doPost(e) {
@@ -49,6 +122,9 @@ function doPost(e) {
     const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
     const data = JSON.parse(raw);
     const sheet = getOrCreateSheet_();
+
+    const modeName = String(data.gameMode || 'AR');
+    const category = modeName.indexOf('1v1') >= 0 ? '1 vs 1' : 'Solo';
 
     const valueSummary = data.valueBreakdown
       ? Object.keys(data.valueBreakdown)
@@ -72,6 +148,8 @@ function doPost(e) {
       data.id || '',
       data.playerName || 'Tanpa Nama',
       data.playerClass || '-',
+      modeName,
+      category,
       Number(data.score || 0),
       Number(data.correctCount || 0),
       Number(data.wrongCount || 0),
@@ -83,6 +161,8 @@ function doPost(e) {
       valueSummary,
       wrongSummary
     ]);
+
+    updateLeaderboardTab_(sheet);
 
     return ContentService
       .createTextOutput(JSON.stringify({ ok: true }))
@@ -106,22 +186,24 @@ function doGet() {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
-    const rows = sheet.getRange(2, 1, lastRow - 1, 14).getValues();
+    const rows = sheet.getRange(2, 1, lastRow - 1, 16).getValues();
     const records = rows.map(function (r) {
       return {
         playedAt: String(r[0] || ''),
         id: String(r[1] || ''),
         playerName: String(r[2] || 'Tanpa Nama'),
         playerClass: String(r[3] || '-'),
-        score: Number(r[4] || 0),
-        correctCount: Number(r[5] || 0),
-        wrongCount: Number(r[6] || 0),
-        totalQuestions: Number(r[7] || 10),
-        accuracyPercent: Number(r[8] || 0),
-        durationMs: Number(r[9] || 0),
-        durationFormatted: String(r[10] || '00:00'),
-        avgQuestionSec: Number(r[11] || 0),
-        valueSummary: String(r[12] || '')
+        gameMode: String(r[4] || 'AR'),
+        category: String(r[5] || 'Solo'),
+        score: Number(r[6] || 0),
+        correctCount: Number(r[7] || 0),
+        wrongCount: Number(r[8] || 0),
+        totalQuestions: Number(r[9] || 10),
+        accuracyPercent: Number(r[10] || 0),
+        durationMs: Number(r[11] || 0),
+        durationFormatted: String(r[12] || '00:00'),
+        avgQuestionSec: Number(r[13] || 0),
+        valueSummary: String(r[14] || '')
       };
     });
 
