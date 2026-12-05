@@ -238,14 +238,26 @@
           Petualangan AR Anti Korupsi
         </h1>
         <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed mb-3">
-          10 soal acak/pemain • Skor +100/benar • Timer & Rekap Google Sheets
+          10 soal/pemain • Skor +100/benar • Timer, Analisa Peringkat & Rekap Google Sheets
         </p>
 
+        <!-- Pilih Jumlah Pemain: Solo vs 1 vs 1 -->
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <button id="btnCount1" type="button" class="mode-card selected rounded-2xl p-2.5 text-center cursor-pointer">
+            <div class="text-sm sm:text-base font-extrabold text-white">👤 1 Pemain</div>
+            <div class="text-[10px] sm:text-[11px] text-sky-200">Solo (6 Mode AR & Sentuh)</div>
+          </button>
+          <button id="btnCount2" type="button" class="mode-card rounded-2xl p-2.5 text-center cursor-pointer">
+            <div class="text-sm sm:text-base font-extrabold text-white">⚔️ 2 Pemain (1 vs 1)</div>
+            <div class="text-[10px] sm:text-[11px] text-amber-200">Layar Bagi Dua • Tanding</div>
+          </button>
+        </div>
+
         <!-- Identitas Pemain -->
-        <div class="rounded-2xl bg-slate-900/55 border border-white/15 p-3 text-left mb-3">
+        <div class="rounded-2xl bg-slate-900/55 border border-white/15 p-3 text-left mb-3 space-y-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div class="sm:col-span-2">
-              <label for="playerNameInput" class="block text-[11px] font-bold text-slate-200 mb-1">
+              <label id="lblPlayer1Name" for="playerNameInput" class="block text-[11px] font-bold text-sky-200 mb-1">
                 Nama Pemain <span class="text-rose-400">*</span>
               </label>
               <input id="playerNameInput" type="text" maxlength="40" placeholder="Contoh: Raka Pratama" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/25 text-white placeholder-slate-400 text-sm font-semibold focus:outline-none focus:border-sky-400 focus:bg-white/15" />
@@ -257,18 +269,42 @@
               <input id="playerClassInput" type="text" maxlength="16" placeholder="Contoh: 5A" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/25 text-white placeholder-slate-400 text-sm font-semibold focus:outline-none focus:border-sky-400 focus:bg-white/15" />
             </div>
           </div>
-          <p id="playerFormError" class="hidden text-xs font-bold text-rose-300 mt-1.5">
+
+          <div id="player2FormRow" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-white/10">
+            <div class="sm:col-span-2">
+              <label for="player2NameInput" class="block text-[11px] font-bold text-rose-200 mb-1">
+                Nama Pemain 2 (Kanan / Bawah) <span class="text-rose-400">*</span>
+              </label>
+              <input id="player2NameInput" type="text" maxlength="40" placeholder="Contoh: Budi Santoso" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/25 text-white placeholder-slate-400 text-sm font-semibold focus:outline-none focus:border-rose-400 focus:bg-white/15" />
+            </div>
+            <div>
+              <label for="player2ClassInput" class="block text-[11px] font-bold text-slate-200 mb-1">
+                Kelas P2 (Opsional)
+              </label>
+              <input id="player2ClassInput" type="text" maxlength="16" placeholder="Contoh: 5A" class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/25 text-white placeholder-slate-400 text-sm font-semibold focus:outline-none focus:border-rose-400 focus:bg-white/15" />
+            </div>
+          </div>
+
+          <p id="playerFormError" class="hidden text-xs font-bold text-rose-300 mt-1">
             Mohon isi Nama Pemain minimal 2 huruf sebelum memulai.
           </p>
         </div>
 
-        <!-- Dashboard Pilihan Jenis Permainan (6 Mode) -->
-        <div class="text-left mb-4">
+        <!-- Dashboard Pilihan Jenis Permainan (6 Mode untuk Solo) -->
+        <div id="modeSection" class="text-left mb-4">
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-xs font-extrabold text-sky-200">Pilih Jenis Permainan (6 Mode AR & Sentuh):</span>
             <span class="text-[10px] text-emerald-300 font-semibold">Tip: Tebas/Tahan/Jari enak di HP</span>
           </div>
           <div id="modeSelectorGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Info Duel 1 vs 1 -->
+        <div id="versusInfoBox" class="hidden rounded-2xl bg-amber-500/15 border border-amber-300/35 p-3 text-left text-xs text-amber-100 mb-4">
+          <div class="font-extrabold text-amber-200 mb-0.5">⚔️ Aturan Duel 1 vs 1 (10 Soal Bersamaan)</div>
+          <p class="leading-relaxed text-[11px]">
+            Layar terbagi 2. Masing-masing pemain menjawab 10 soal yang sama secepat & setepat mungkin. Bisa pakai <strong>2 tangan di kamera</strong> (kiri = P1, kanan = P2) atau <strong>ketuk langsung layar bersamaan</strong>!
+          </p>
         </div>
 
         <div class="flex flex-col sm:flex-row items-center justify-center gap-2">
@@ -382,14 +418,102 @@
       </div>
     </main>
 
+    <!-- SCREEN 3B: Area Bermain 1 vs 1 (Split View) -->
+    <main id="versusScreen" class="hidden relative z-20 flex-1 min-h-0 w-full p-2 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4 overflow-hidden">
+      <!-- Panel Pemain 1 -->
+      <section id="p1Panel" class="glass-panel rounded-3xl p-3 sm:p-4 flex flex-col justify-between gap-2 border-2 border-sky-400/50 relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <span id="p1HudName" class="px-2.5 py-1 rounded-full bg-sky-500/30 border border-sky-300/50 text-[11px] sm:text-xs font-extrabold text-sky-100">👤 Pemain 1</span>
+            <span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] sm:text-xs font-bold text-white">Soal <span id="p1Counter" class="text-sky-300">1</span>/10</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] sm:text-xs font-bold text-sky-200 tabular-nums">⏱️ <span id="p1Timer">00:00</span></span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-500/25 border border-amber-300/40 text-[11px] sm:text-xs font-extrabold text-amber-200">Skor: <span id="p1Score">0</span></span>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900/55 border border-white/15 px-3 py-2.5 shrink-0">
+          <div id="p1ValueTag" class="text-[10px] font-bold text-emerald-300 mb-0.5">Nilai: Jujur</div>
+          <p id="p1QuestionText" class="text-xs sm:text-sm font-bold text-white leading-snug"></p>
+        </div>
+
+        <div id="p1Cards" class="flex-1 min-h-0 flex flex-col justify-center gap-2 overflow-y-auto"></div>
+
+        <div id="p1Feedback" class="hidden rounded-xl px-3 py-2 text-center text-xs font-extrabold border"></div>
+
+        <div id="p1DoneOverlay" class="hidden absolute inset-0 z-10 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center">
+          <div class="text-2xl mb-1">🏁</div>
+          <div class="text-base sm:text-xl font-extrabold text-sky-300">Pemain 1 Selesai!</div>
+          <div id="p1DoneStats" class="text-xs sm:text-sm text-slate-200 mt-1"></div>
+          <div class="text-[11px] text-amber-300 mt-2 animate-pulse">Menunggu Pemain 2 menyelesaikan 10 soal...</div>
+        </div>
+      </section>
+
+      <!-- Panel Pemain 2 -->
+      <section id="p2Panel" class="glass-panel rounded-3xl p-3 sm:p-4 flex flex-col justify-between gap-2 border-2 border-rose-400/50 relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <span id="p2HudName" class="px-2.5 py-1 rounded-full bg-rose-500/30 border border-rose-300/50 text-[11px] sm:text-xs font-extrabold text-rose-100">👤 Pemain 2</span>
+            <span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] sm:text-xs font-bold text-white">Soal <span id="p2Counter" class="text-rose-300">1</span>/10</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="px-2.5 py-1 rounded-full bg-white/10 text-[11px] sm:text-xs font-bold text-rose-200 tabular-nums">⏱️ <span id="p2Timer">00:00</span></span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-500/25 border border-amber-300/40 text-[11px] sm:text-xs font-extrabold text-amber-200">Skor: <span id="p2Score">0</span></span>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900/55 border border-white/15 px-3 py-2.5 shrink-0">
+          <div id="p2ValueTag" class="text-[10px] font-bold text-emerald-300 mb-0.5">Nilai: Jujur</div>
+          <p id="p2QuestionText" class="text-xs sm:text-sm font-bold text-white leading-snug"></p>
+        </div>
+
+        <div id="p2Cards" class="flex-1 min-h-0 flex flex-col justify-center gap-2 overflow-y-auto"></div>
+
+        <div id="p2Feedback" class="hidden rounded-xl px-3 py-2 text-center text-xs font-extrabold border"></div>
+
+        <div id="p2DoneOverlay" class="hidden absolute inset-0 z-10 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center">
+          <div class="text-2xl mb-1">🏁</div>
+          <div class="text-base sm:text-xl font-extrabold text-rose-300">Pemain 2 Selesai!</div>
+          <div id="p2DoneStats" class="text-xs sm:text-sm text-slate-200 mt-1"></div>
+          <div class="text-[11px] text-amber-300 mt-2 animate-pulse">Menunggu Pemain 1 menyelesaikan 10 soal...</div>
+        </div>
+      </section>
+    </main>
+
     <!-- SCREEN 4: Permainan Selesai & Analisa Per Pemain -->
     <section id="endScreen" class="hidden relative z-20 flex-1 min-h-0 w-full flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div class="glass-panel max-w-3xl w-full rounded-3xl p-5 sm:p-7 text-center my-auto max-h-[92dvh] overflow-y-auto">
+      <div class="glass-panel max-w-3xl w-full rounded-3xl p-4 sm:p-7 text-center my-auto max-h-[92dvh] overflow-y-auto">
+        <!-- Banner Pemenang Duel 1 vs 1 -->
+        <div id="duelBanner" class="hidden rounded-2xl bg-gradient-to-r from-sky-500/20 via-amber-500/20 to-rose-500/20 border border-amber-300/50 p-3.5 mb-4 text-left">
+          <div id="duelWinnerTitle" class="text-center text-base sm:text-xl font-extrabold text-amber-300 mb-2.5">🏆 Pemenang Duel!</div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div id="duelCardP1" class="rounded-xl bg-slate-900/60 border border-sky-400/50 p-2.5"></div>
+            <div id="duelCardP2" class="rounded-xl bg-slate-900/60 border border-rose-400/50 p-2.5"></div>
+          </div>
+          <div class="flex justify-center gap-2 mt-3">
+            <button id="btnInspectP1" type="button" class="px-3.5 py-1.5 rounded-xl bg-sky-500/35 border border-sky-300 text-xs font-bold text-white cursor-pointer">Analisa Pemain 1</button>
+            <button id="btnInspectP2" type="button" class="px-3.5 py-1.5 rounded-xl bg-rose-500/25 border border-rose-300/50 text-xs font-bold text-slate-200 cursor-pointer">Analisa Pemain 2</button>
+          </div>
+        </div>
+
         <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-emerald-500/20 border border-emerald-300/40 text-emerald-200 text-xs font-bold mb-2">
           <span id="endPlayerBadge">Hasil Pemain</span>
         </div>
         <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Permainan selesai</h2>
-        <p id="endRankText" class="text-sm sm:text-base font-semibold text-amber-300 mt-1 mb-4"></p>
+        <p id="endRankText" class="text-sm sm:text-base font-semibold text-amber-300 mt-1 mb-3"></p>
+
+        <!-- Analisa Peringkat & Waktu -->
+        <div id="rankAnalysisBox" class="rounded-2xl bg-gradient-to-r from-emerald-500/15 to-sky-500/15 border border-emerald-300/35 p-3.5 mb-4 text-left">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-emerald-200 font-bold">Analisa Peringkat & Kecepatan</div>
+              <div id="rankPositionHeadline" class="text-base sm:text-lg font-extrabold text-white mt-0.5">Peringkat #1 dari 1 Pemain</div>
+            </div>
+            <span id="rankPercentileBadge" class="px-3 py-1 rounded-full bg-amber-400/25 border border-amber-300/60 text-amber-200 text-xs font-extrabold">Top 100%</span>
+          </div>
+          <div id="rankComparisonDetails" class="text-xs text-slate-200 mt-1.5 leading-relaxed"></div>
+        </div>
 
         <!-- 4 Metrik Utama Pemain -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4 text-left">
@@ -773,10 +897,19 @@
       const startScreen = document.getElementById('startScreen');
       const guideScreen = document.getElementById('guideScreen');
       const gameScreen = document.getElementById('gameScreen');
+      const versusScreen = document.getElementById('versusScreen');
       const endScreen = document.getElementById('endScreen');
 
+      const btnCount1 = document.getElementById('btnCount1');
+      const btnCount2 = document.getElementById('btnCount2');
+      const lblPlayer1Name = document.getElementById('lblPlayer1Name');
       const playerNameInput = document.getElementById('playerNameInput');
       const playerClassInput = document.getElementById('playerClassInput');
+      const player2FormRow = document.getElementById('player2FormRow');
+      const player2NameInput = document.getElementById('player2NameInput');
+      const player2ClassInput = document.getElementById('player2ClassInput');
+      const modeSection = document.getElementById('modeSection');
+      const versusInfoBox = document.getElementById('versusInfoBox');
       const playerFormError = document.getElementById('playerFormError');
       const playerHudBadge = document.getElementById('playerHudBadge');
       const timerDisplay = document.getElementById('timerDisplay');
@@ -820,6 +953,16 @@
       const feedbackBanner = document.getElementById('feedbackBanner');
       const feedbackTitle = document.getElementById('feedbackTitle');
       const feedbackDetail = document.getElementById('feedbackDetail');
+
+      const duelBanner = document.getElementById('duelBanner');
+      const duelWinnerTitle = document.getElementById('duelWinnerTitle');
+      const duelCardP1 = document.getElementById('duelCardP1');
+      const duelCardP2 = document.getElementById('duelCardP2');
+      const btnInspectP1 = document.getElementById('btnInspectP1');
+      const btnInspectP2 = document.getElementById('btnInspectP2');
+      const rankPositionHeadline = document.getElementById('rankPositionHeadline');
+      const rankPercentileBadge = document.getElementById('rankPercentileBadge');
+      const rankComparisonDetails = document.getElementById('rankComparisonDetails');
 
       const endPlayerBadge = document.getElementById('endPlayerBadge');
       const endRankText = document.getElementById('endRankText');
@@ -936,10 +1079,13 @@
       };
 
       const state = {
-        screen: 'start', // 'start' | 'guide' | 'play' | 'end'
+        screen: 'start', // 'start' | 'guide' | 'play' | 'versus' | 'end'
+        playerCount: 1, // 1 (Solo) | 2 (1 vs 1 Split)
         gameMode: 'slice',
         playerName: '',
         playerClass: '',
+        player2Name: '',
+        player2Class: '',
         sessionQuestions: [],
         currentIndex: 0,
         score: 0,
@@ -957,16 +1103,21 @@
         valueBreakdown: {},
         wrongDetails: [],
         currentRecord: null,
+        duelRecords: null, // [recP1, recP2]
         cachedRecords: [],
         confirmClearUntil: 0,
 
-        // Camera & MediaPipe
+        // Camera & MediaPipe (supports up to 2 hands in 1 vs 1)
         cameraReady: false,
         forceMouseMode: false,
         handsInstance: null,
         isInferring: false,
         latestLandmarks: null,
+        latestHands: [],
         lastHandSeenAt: 0,
+
+        // Versus 1 vs 1 state
+        versus: null,
 
         // Cursor & Pinch
         cursor: { x: window.innerWidth / 2, y: window.innerHeight / 2, visible: false },
@@ -1501,6 +1652,7 @@
         startScreen.classList.toggle('hidden', name !== 'start');
         guideScreen.classList.toggle('hidden', name !== 'guide');
         gameScreen.classList.toggle('hidden', name !== 'play');
+        versusScreen.classList.toggle('hidden', name !== 'versus');
         endScreen.classList.toggle('hidden', name !== 'end');
       }
 
@@ -1530,15 +1682,35 @@
       }
 
       function renderGuideForMode() {
-        const mode = GAME_MODES[state.gameMode] || GAME_MODES.slice;
-        guideModeBadge.textContent = `${mode.icon} Mode: ${mode.name} (${mode.tag})`;
-        guideTitle.textContent = `Cara Bermain: ${mode.name}`;
-
         const colors = [
           'bg-sky-500/30 border-sky-300 text-sky-200',
           'bg-emerald-500/30 border-emerald-300 text-emerald-200',
           'bg-amber-500/30 border-amber-300 text-amber-200'
         ];
+
+        if (state.playerCount === 2) {
+          guideModeBadge.textContent = '⚔️ Mode Duel 1 vs 1 (Layar Bagi Dua)';
+          guideTitle.textContent = 'Cara Bermain: 1 vs 1 Split Layar';
+          const versusSteps = [
+            ['Layar Terbagi 2', 'Panel kiri/atas untuk Pemain 1 (biru), panel kanan/bawah untuk Pemain 2 (merah muda).'],
+            ['2 Tangan AR atau Sentuh', 'Di kamera AR: tangan kiri kontrol P1, tangan kanan kontrol P2 (tahan 0,7 dtk atau cubit). Di HP/tablet bisa langsung ketuk bersamaan!'],
+            ['10 Soal Adu Cepat & Tepat', 'Pemenang ditentukan dari Skor tertinggi. Jika skor seri, waktu tercepat menjadi pemenang!']
+          ];
+          guideStepsGrid.innerHTML = versusSteps.map((s, idx) => `
+            <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5 sm:p-4">
+              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border flex items-center justify-center font-extrabold text-xs sm:text-sm mb-2 ${colors[idx]}">${idx + 1}</div>
+              <h3 class="font-bold text-xs sm:text-sm text-white">${escapeHtml(s[0])}</h3>
+              <p class="text-[11px] sm:text-xs text-slate-200/85 mt-1 leading-relaxed">${escapeHtml(s[1])}</p>
+            </div>
+          `).join('');
+          guideStartHint.textContent = 'Ketuk tombol hijau untuk langsung memulai duel 1 vs 1!';
+          return;
+        }
+
+        const mode = GAME_MODES[state.gameMode] || GAME_MODES.slice;
+        guideModeBadge.textContent = `${mode.icon} Mode: ${mode.name} (${mode.tag})`;
+        guideTitle.textContent = `Cara Bermain: ${mode.name}`;
+
         guideStepsGrid.innerHTML = mode.steps.map((s, idx) => `
           <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5 sm:p-4">
             <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border flex items-center justify-center font-extrabold text-xs sm:text-sm mb-2 ${colors[idx]}">${idx + 1}</div>
@@ -1552,8 +1724,188 @@
           : 'Arahkan jari ~0,8 detik ke tombol hijau atau ketuk langsung di layar';
       }
 
-      function startNewGame() {
+      function createVersusPlayerState(slot, name, cls) {
+        return {
+          slot,
+          name: name || `Pemain ${slot}`,
+          cls: cls || '',
+          index: 0,
+          score: 0,
+          correctCount: 0,
+          wrongCount: 0,
+          isLocked: false,
+          finished: false,
+          activeElapsedMs: 0,
+          timerRunningSince: null,
+          valueBreakdown: {},
+          wrongDetails: [],
+          dwellTarget: null,
+          dwellStart: 0,
+          dwellProgress: 0,
+          cursor: { x: 0, y: 0, visible: false, pinching: false, wasPinching: false },
+          hudNameEl: document.getElementById(`p${slot}HudName`),
+          counterEl: document.getElementById(`p${slot}Counter`),
+          timerEl: document.getElementById(`p${slot}Timer`),
+          scoreEl: document.getElementById(`p${slot}Score`),
+          valueTagEl: document.getElementById(`p${slot}ValueTag`),
+          questionEl: document.getElementById(`p${slot}QuestionText`),
+          cardsEl: document.getElementById(`p${slot}Cards`),
+          feedbackEl: document.getElementById(`p${slot}Feedback`),
+          doneOverlayEl: document.getElementById(`p${slot}DoneOverlay`),
+          doneStatsEl: document.getElementById(`p${slot}DoneStats`)
+        };
+      }
+
+      function startVersusGame() {
         soundEngine.unlock();
+        if (state.handsInstance) {
+          try { state.handsInstance.setOptions({ maxNumHands: 2 }); } catch (_) {}
+        }
+        const sharedQuestions = shuffle(QUESTION_BANK).slice(0, 10);
+        const p1 = createVersusPlayerState(1, state.playerName || (playerNameInput.value || '').trim() || 'Pemain 1', state.playerClass);
+        const p2 = createVersusPlayerState(2, state.player2Name || (player2NameInput.value || '').trim() || 'Pemain 2', state.player2Class);
+
+        if (state.versus && state.versus.timerInterval) {
+          clearInterval(state.versus.timerInterval);
+        }
+
+        state.versus = {
+          questions: sharedQuestions,
+          p1,
+          p2,
+          timerInterval: null
+        };
+        state.duelRecords = null;
+        state.currentRecord = null;
+
+        [p1, p2].forEach((p) => {
+          const suffix = p.cls ? ` (${p.cls})` : '';
+          p.hudNameEl.textContent = `👤 ${p.name}${suffix}`;
+          p.scoreEl.textContent = '0';
+          p.timerEl.textContent = '00:00';
+          p.doneOverlayEl.classList.add('hidden');
+          p.feedbackEl.classList.add('hidden');
+        });
+
+        showScreen('versus');
+        renderVersusQuestion(p1);
+        renderVersusQuestion(p2);
+
+        state.versus.timerInterval = setInterval(() => {
+          if (!state.versus || state.screen !== 'versus') return;
+          [state.versus.p1, state.versus.p2].forEach((p) => {
+            const ms = p.timerRunningSince !== null ? p.activeElapsedMs + (performance.now() - p.timerRunningSince) : p.activeElapsedMs;
+            p.timerEl.textContent = formatDuration(ms);
+          });
+        }, 200);
+
+        soundEngine.startBgm();
+      }
+
+      function renderVersusQuestion(p) {
+        if (!state.versus) return;
+        const item = state.versus.questions[p.index];
+        p.counterEl.textContent = String(p.index + 1);
+        p.valueTagEl.textContent = `Nilai: ${item.value}`;
+        p.questionEl.textContent = item.q;
+        p.cardsEl.innerHTML = '';
+        p.feedbackEl.classList.add('hidden');
+        p.isLocked = false;
+        p.dwellTarget = null;
+        p.dwellProgress = 0;
+
+        if (!document.hidden && p.timerRunningSince === null) {
+          p.timerRunningSince = performance.now();
+        }
+
+        const mapped = item.options.map((text, idx) => ({ text, isCorrect: idx === item.correct }));
+        const shuffled = shuffle(mapped);
+        const labels = ['A', 'B', 'C'];
+
+        shuffled.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'versus-card relative w-full text-left rounded-2xl p-2.5 sm:p-3 bg-white/10 hover:bg-white/20 border border-white/25 flex items-center gap-2.5 cursor-pointer transition overflow-hidden';
+          btn.dataset.correct = opt.isCorrect ? '1' : '0';
+          btn.dataset.optionText = opt.text;
+          btn.innerHTML = `
+            <span class="shrink-0 w-7 h-7 rounded-lg ${p.slot === 1 ? 'bg-sky-500/30 text-sky-200 border-sky-300/40' : 'bg-rose-500/30 text-rose-200 border-rose-300/40'} border flex items-center justify-center font-extrabold text-xs">${labels[i]}</span>
+            <span class="text-xs sm:text-sm font-bold text-white leading-snug">${escapeHtml(opt.text)}</span>
+            <div class="dwell-bar absolute bottom-0 left-0 h-1 ${p.slot === 1 ? 'bg-sky-400' : 'bg-rose-400'} transition-all duration-75" style="width: 0%"></div>
+          `;
+          btn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            handleVersusAnswer(p, opt.isCorrect, opt.text);
+          });
+          p.cardsEl.appendChild(btn);
+        });
+      }
+
+      function handleVersusAnswer(p, isCorrect, chosenText) {
+        if (!state.versus || p.isLocked || p.finished) return;
+        p.isLocked = true;
+        if (p.timerRunningSince !== null) {
+          p.activeElapsedMs += performance.now() - p.timerRunningSince;
+          p.timerRunningSince = null;
+        }
+        p.timerEl.textContent = formatDuration(p.activeElapsedMs);
+        p.dwellTarget = null;
+        p.dwellProgress = 0;
+
+        const item = state.versus.questions[p.index];
+        if (!p.valueBreakdown[item.value]) {
+          p.valueBreakdown[item.value] = { correct: 0, total: 0 };
+        }
+        p.valueBreakdown[item.value].total += 1;
+
+        if (isCorrect) {
+          p.score += 100;
+          p.correctCount += 1;
+          p.valueBreakdown[item.value].correct += 1;
+          p.scoreEl.textContent = String(p.score);
+          soundEngine.playCorrect();
+          p.feedbackEl.className = 'rounded-xl px-3 py-2 text-center text-xs font-extrabold border border-emerald-400 bg-emerald-500/25 text-emerald-200';
+          p.feedbackEl.textContent = `Benar! +100 Poin (${item.value})`;
+        } else {
+          p.wrongCount += 1;
+          p.wrongDetails.push({
+            value: item.value,
+            question: item.q,
+            chosen: chosenText,
+            correctAnswer: item.options[item.correct],
+            note: item.note
+          });
+          soundEngine.playWrong();
+          p.feedbackEl.className = 'rounded-xl px-3 py-2 text-center text-xs font-extrabold border border-rose-400 bg-rose-500/25 text-rose-200';
+          p.feedbackEl.textContent = `Kurang tepat! Benar: ${item.options[item.correct]}`;
+        }
+        p.feedbackEl.classList.remove('hidden');
+
+        setTimeout(() => {
+          if (!state.versus || state.screen !== 'versus') return;
+          p.index += 1;
+          if (p.index < state.versus.questions.length) {
+            renderVersusQuestion(p);
+          } else {
+            p.finished = true;
+            p.doneOverlayEl.classList.remove('hidden');
+            p.doneStatsEl.textContent = `Skor: ${p.score} • Benar: ${p.correctCount}/10 • Waktu: ${formatDuration(p.activeElapsedMs)}`;
+            if (state.versus.p1.finished && state.versus.p2.finished) {
+              finishVersusGame();
+            }
+          }
+        }, 1100);
+      }
+
+      function startNewGame() {
+        if (state.playerCount === 2) {
+          startVersusGame();
+          return;
+        }
+        soundEngine.unlock();
+        if (state.handsInstance) {
+          try { state.handsInstance.setOptions({ maxNumHands: 1 }); } catch (_) {}
+        }
         if (!state.playerName) {
           state.playerName = (playerNameInput.value || '').trim() || 'Pemain';
           state.playerClass = (playerClassInput.value || '').trim();
@@ -1570,6 +1922,7 @@
         state.valueBreakdown = {};
         state.wrongDetails = [];
         state.currentRecord = null;
+        state.duelRecords = null;
         releaseHeldCard(false);
 
         const mode = GAME_MODES[state.gameMode] || GAME_MODES.slice;
@@ -1932,57 +2285,63 @@
         }, 1650);
       }
 
-      async function finishGame() {
-        stopActiveTimer();
-        soundEngine.stopBgm();
-        soundEngine.playFinish();
-        showScreen('end');
+      function renderRankAnalysis(record, sortedAll) {
+        const total = Math.max(1, sortedAll.length);
+        let rankIdx = sortedAll.findIndex((r) => r.id === record.id);
+        if (rankIdx < 0) rankIdx = total - 1;
+        const rank = rankIdx + 1;
+        const topPct = Math.max(1, Math.ceil((rank / total) * 100));
 
-        const durationMs = Math.max(1000, Math.round(state.activeElapsedMs));
-        const durationFormatted = formatDuration(durationMs);
-        const avgQuestionSec = Number((durationMs / 1000 / 10).toFixed(1));
-        const accuracyPercent = Math.round((state.correctCount / 10) * 100);
+        rankPositionHeadline.textContent = `Peringkat #${rank} dari ${total} Pemain`;
+        rankPercentileBadge.textContent = rank === 1 ? '🏆 Juara #1!' : `Top ${topPct}%`;
 
-        const modeInfo = GAME_MODES[state.gameMode] || GAME_MODES.slice;
-        const record = {
-          id: `rec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          playerName: state.playerName || 'Pemain',
-          playerClass: state.playerClass || '-',
-          gameMode: modeInfo.name,
-          playedAt: new Date().toISOString(),
-          totalQuestions: 10,
-          score: state.score,
-          correctCount: state.correctCount,
-          wrongCount: state.wrongCount,
-          accuracyPercent,
-          durationMs,
-          durationFormatted,
-          avgQuestionSec,
-          valueBreakdown: state.valueBreakdown,
-          wrongDetails: state.wrongDetails
-        };
+        const avgScore = Math.round(sortedAll.reduce((s, r) => s + Number(r.score || 0), 0) / total);
+        const avgMs = Math.round(sortedAll.reduce((s, r) => s + Number(r.durationMs || 0), 0) / total);
+        const scoreDiff = record.score - avgScore;
+        const timeDiffSec = Math.round((avgMs - record.durationMs) / 1000);
+
+        const scoreMsg = scoreDiff >= 0
+          ? `<strong class="text-emerald-300">+${scoreDiff} poin</strong> di atas rata-rata (${avgScore})`
+          : `<strong class="text-amber-300">${Math.abs(scoreDiff)} poin</strong> di bawah rata-rata (${avgScore})`;
+        const timeMsg = timeDiffSec >= 0
+          ? `<strong class="text-sky-300">${timeDiffSec} dtk lebih cepat</strong> dari rata-rata (${formatDuration(avgMs)})`
+          : `<strong class="text-amber-200">${Math.abs(timeDiffSec)} dtk lebih lama</strong> dari rata-rata (${formatDuration(avgMs)})`;
+
+        let leaderMsg = 'Pertahankan posisi puncak!';
+        if (rank > 1 && sortedAll[0]) {
+          const leader = sortedAll[0];
+          const gapScore = Number(leader.score || 0) - record.score;
+          if (gapScore > 0) {
+            leaderMsg = `Kurang <strong>${gapScore} poin</strong> untuk menyamai Peringkat #1 (${escapeHtml(leader.playerName)} — ${leader.score} poin / ${escapeHtml(leader.durationFormatted || formatDuration(leader.durationMs))}).`;
+          } else {
+            const gapSec = Math.max(1, Math.ceil((record.durationMs - Number(leader.durationMs || 0)) / 1000));
+            leaderMsg = `Skor sama dengan Peringkat #1 (${escapeHtml(leader.playerName)})! Hanya kalah cepat <strong>${gapSec} detik</strong>.`;
+          }
+        }
+
+        rankComparisonDetails.innerHTML = `${scoreMsg} • ${timeMsg}.<br/>${leaderMsg}`;
+      }
+
+      function renderEndScreenDetails(record, sortedAll) {
         state.currentRecord = record;
+        const clsSuffix = record.playerClass && record.playerClass !== '-' ? ` • Kelas ${record.playerClass}` : '';
+        endPlayerBadge.textContent = `👤 ${record.playerName}${clsSuffix} • ${record.gameMode || 'AR'}`;
+        finalScoreText.textContent = `${record.score} / 1000`;
+        finalCorrectText.textContent = String(record.correctCount);
+        finalWrongText.textContent = String(record.wrongCount);
+        finalAccuracyText.textContent = `Akurasi ${record.accuracyPercent}%`;
+        finalDurationText.textContent = record.durationFormatted;
+        finalAvgTimeText.textContent = `${record.avgQuestionSec} dtk/soal`;
 
-        const localAll = saveLocalRecord(record);
-        const clsSuffix = state.playerClass ? ` • Kelas ${state.playerClass}` : '';
-        endPlayerBadge.textContent = `👤 ${record.playerName}${clsSuffix} • ${modeInfo.icon} ${modeInfo.name}`;
-        finalScoreText.textContent = `${state.score} / 1000`;
-        finalCorrectText.textContent = String(state.correctCount);
-        finalWrongText.textContent = String(state.wrongCount);
-        finalAccuracyText.textContent = `Akurasi ${accuracyPercent}%`;
-        finalDurationText.textContent = durationFormatted;
-        finalAvgTimeText.textContent = `${avgQuestionSec} dtk/soal`;
-
-        if (state.score >= 800) {
+        if (record.score >= 800) {
           endRankText.textContent = 'Predikat: Duta Integritas Cilik!';
-        } else if (state.score >= 500) {
+        } else if (record.score >= 500) {
           endRankText.textContent = 'Predikat: Sahabat Jujur Sekolah!';
         } else {
           endRankText.textContent = 'Predikat: Terus Berlatih Nilai Jujur & Disiplin!';
         }
 
-        // Analisa per nilai antikorupsi
-        valueBreakdownList.innerHTML = Object.entries(state.valueBreakdown).map(([val, stat]) => {
+        valueBreakdownList.innerHTML = Object.entries(record.valueBreakdown || {}).map(([val, stat]) => {
           const perfect = stat.correct === stat.total;
           const zero = stat.correct === 0;
           const badgeCls = perfect
@@ -1993,12 +2352,11 @@
           return `<span class="px-2.5 py-1 rounded-full border text-[11px] font-bold ${badgeCls}">${escapeHtml(val)}: ${stat.correct}/${stat.total}</span>`;
         }).join('');
 
-        // Pembahasan jawaban salah
         wrongReviewPanel.classList.add('hidden');
-        if (state.wrongDetails.length > 0) {
+        if (record.wrongDetails && record.wrongDetails.length > 0) {
           btnToggleWrongReview.classList.remove('hidden');
-          btnToggleWrongReview.textContent = `Lihat Pembahasan Salah (${state.wrongDetails.length})`;
-          wrongReviewPanel.innerHTML = state.wrongDetails.map((w, i) => `
+          btnToggleWrongReview.textContent = `Lihat Pembahasan Salah (${record.wrongDetails.length})`;
+          wrongReviewPanel.innerHTML = record.wrongDetails.map((w, i) => `
             <div class="rounded-xl bg-white/5 border border-white/10 p-2.5 text-xs">
               <div class="font-bold text-amber-200">${i + 1}. [${escapeHtml(w.value)}] ${escapeHtml(w.question)}</div>
               <div class="text-rose-300 mt-1">Jawabanmu: ${escapeHtml(w.chosen)}</div>
@@ -2011,10 +2369,119 @@
           wrongReviewPanel.innerHTML = '';
         }
 
-        renderEndLeaderboard(sortRecords(localAll), record.id);
+        renderRankAnalysis(record, sortedAll);
+        renderEndLeaderboard(sortedAll, record.id);
+      }
+
+      function buildRecordObject({ name, cls, modeLabel, score, correctCount, wrongCount, durationMs, valueBreakdown, wrongDetails }) {
+        const safeMs = Math.max(1000, Math.round(durationMs));
+        return {
+          id: `rec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          playerName: name || 'Pemain',
+          playerClass: cls || '-',
+          gameMode: modeLabel,
+          playedAt: new Date().toISOString(),
+          totalQuestions: 10,
+          score,
+          correctCount,
+          wrongCount,
+          accuracyPercent: Math.round((correctCount / 10) * 100),
+          durationMs: safeMs,
+          durationFormatted: formatDuration(safeMs),
+          avgQuestionSec: Number((safeMs / 1000 / 10).toFixed(1)),
+          valueBreakdown,
+          wrongDetails
+        };
+      }
+
+      async function finishVersusGame() {
+        if (!state.versus) return;
+        if (state.versus.timerInterval) {
+          clearInterval(state.versus.timerInterval);
+          state.versus.timerInterval = null;
+        }
+        soundEngine.stopBgm();
+        soundEngine.playFinish();
+        showScreen('end');
+
+        const { p1, p2 } = state.versus;
+        const rec1 = buildRecordObject({
+          name: p1.name, cls: p1.cls, modeLabel: 'Duel 1v1',
+          score: p1.score, correctCount: p1.correctCount, wrongCount: p1.wrongCount,
+          durationMs: p1.activeElapsedMs, valueBreakdown: p1.valueBreakdown, wrongDetails: p1.wrongDetails
+        });
+        const rec2 = buildRecordObject({
+          name: p2.name, cls: p2.cls, modeLabel: 'Duel 1v1',
+          score: p2.score, correctCount: p2.correctCount, wrongCount: p2.wrongCount,
+          durationMs: p2.activeElapsedMs, valueBreakdown: p2.valueBreakdown, wrongDetails: p2.wrongDetails
+        });
+
+        state.duelRecords = [rec1, rec2];
+        saveLocalRecord(rec1);
+        const localAll = saveLocalRecord(rec2);
+
+        duelBanner.classList.remove('hidden');
+        let winnerSlot = 0;
+        if (rec1.score > rec2.score) winnerSlot = 1;
+        else if (rec2.score > rec1.score) winnerSlot = 2;
+        else if (rec1.durationMs < rec2.durationMs) winnerSlot = 1;
+        else if (rec2.durationMs < rec1.durationMs) winnerSlot = 2;
+
+        if (winnerSlot === 1) {
+          duelWinnerTitle.textContent = `🏆 Pemenang Duel: ${rec1.playerName}!`;
+        } else if (winnerSlot === 2) {
+          duelWinnerTitle.textContent = `🏆 Pemenang Duel: ${rec2.playerName}!`;
+        } else {
+          duelWinnerTitle.textContent = '🤝 Duel Berakhir Seri!';
+        }
+
+        const renderDuelCard = (rec, isWin, labelColor) => `
+          <div class="font-extrabold ${labelColor} truncate">${isWin ? '🏆 ' : ''}${escapeHtml(rec.playerName)}</div>
+          <div class="text-lg font-extrabold text-white mt-0.5">${rec.score} <span class="text-[11px] text-slate-300 font-normal">/ 1000</span></div>
+          <div class="text-[11px] text-slate-200 mt-0.5">${rec.correctCount} Benar / ${rec.wrongCount} Salah • ⏱️ ${rec.durationFormatted}</div>
+        `;
+        duelCardP1.innerHTML = renderDuelCard(rec1, winnerSlot === 1, 'text-sky-300');
+        duelCardP2.innerHTML = renderDuelCard(rec2, winnerSlot === 2, 'text-rose-300');
+        btnInspectP1.textContent = `Analisa: ${rec1.playerName}`;
+        btnInspectP2.textContent = `Analisa: ${rec2.playerName}`;
+
+        const sortedLocal = sortRecords(localAll);
+        renderEndScreenDetails(winnerSlot === 2 ? rec2 : rec1, sortedLocal);
+
+        await syncRecordToSheets(rec1);
+        await syncRecordToSheets(rec2);
+        const { records } = await fetchLeaderboardRecords();
+        renderEndScreenDetails(state.currentRecord || rec1, records);
+      }
+
+      async function finishGame() {
+        stopActiveTimer();
+        soundEngine.stopBgm();
+        soundEngine.playFinish();
+        showScreen('end');
+        duelBanner.classList.add('hidden');
+        state.duelRecords = null;
+
+        const modeInfo = GAME_MODES[state.gameMode] || GAME_MODES.slice;
+        const record = buildRecordObject({
+          name: state.playerName || 'Pemain',
+          cls: state.playerClass || '-',
+          modeLabel: modeInfo.name,
+          score: state.score,
+          correctCount: state.correctCount,
+          wrongCount: state.wrongCount,
+          durationMs: state.activeElapsedMs,
+          valueBreakdown: state.valueBreakdown,
+          wrongDetails: state.wrongDetails
+        });
+
+        const localAll = saveLocalRecord(record);
+        const sortedLocal = sortRecords(localAll);
+        renderEndScreenDetails(record, sortedLocal);
+
         await syncRecordToSheets(record);
         const { records } = await fetchLeaderboardRecords();
-        renderEndLeaderboard(records, record.id);
+        renderEndScreenDetails(record, records);
       }
 
       function addSlicePoint(x, y, now) {
@@ -2114,7 +2581,7 @@
           });
 
           hands.setOptions({
-            maxNumHands: 1,
+            maxNumHands: state.playerCount === 2 ? 2 : 1,
             modelComplexity: 1,
             minDetectionConfidence: 0.65,
             minTrackingConfidence: 0.6
@@ -2164,9 +2631,11 @@
 
       function onHandResults(results) {
         if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+          state.latestHands = results.multiHandLandmarks;
           state.latestLandmarks = results.multiHandLandmarks[0];
           state.lastHandSeenAt = performance.now();
         } else {
+          state.latestHands = [];
           state.latestLandmarks = null;
         }
       }
@@ -2279,7 +2748,7 @@
         const showMissingBanner =
           state.cameraReady &&
           !state.forceMouseMode &&
-          (state.screen === 'guide' || state.screen === 'play');
+          (state.screen === 'guide' || state.screen === 'play' || state.screen === 'versus');
 
         const handFresh = state.latestLandmarks && (now - state.lastHandSeenAt < 450);
 
@@ -2292,6 +2761,18 @@
           state.dwellProgress = 0;
           state.fingerCandidate = 0;
           state.fingerProgress = 0;
+          if (state.versus) {
+            [state.versus.p1, state.versus.p2].forEach((p) => {
+              p.cursor.visible = false;
+              p.dwellTarget = null;
+              p.dwellProgress = 0;
+              p.cardsEl.querySelectorAll('.versus-card').forEach((c) => {
+                c.classList.remove('border-yellow-300');
+                const bar = c.querySelector('.dwell-bar');
+                if (bar) bar.style.width = '0%';
+              });
+            });
+          }
           clearCardHoverStates();
 
           if (state.heldCard && state.heldCard.source === 'ar') {
@@ -2317,6 +2798,70 @@
 
         handAlertBadge.classList.add('hidden');
         handAlertBadge.classList.remove('flex');
+
+        // 1 vs 1 Dual-Hand AR Tracking (Split Left = P1, Right = P2, or Top/Bottom on narrow mobile)
+        if (state.screen === 'versus' && state.versus) {
+          const { p1, p2 } = state.versus;
+          const isLandscapeSplit = window.innerWidth >= 768;
+          const midX = window.innerWidth / 2;
+          const midY = window.innerHeight / 2;
+
+          [p1, p2].forEach((p) => { p.cursor.visible = false; });
+
+          state.latestHands.forEach((lm) => {
+            const pThumb = mapLandmarkToScreen(lm[4]);
+            const pIndex = mapLandmarkToScreen(lm[8]);
+            const pWrist = mapLandmarkToScreen(lm[0]);
+            const pMiddleMcp = mapLandmarkToScreen(lm[9]);
+
+            const isP1 = isLandscapeSplit ? (pIndex.x < midX) : (pIndex.y < midY);
+            const player = isP1 ? p1 : p2;
+
+            player.cursor.x = player.cursor.visible ? player.cursor.x + (pIndex.x - player.cursor.x) * 0.45 : pIndex.x;
+            player.cursor.y = player.cursor.visible ? player.cursor.y + (pIndex.y - player.cursor.y) * 0.45 : pIndex.y;
+            player.cursor.visible = true;
+
+            const dx = pThumb.x - pIndex.x;
+            const dy = pThumb.y - pIndex.y;
+            const palm = Math.max(28, Math.hypot(pWrist.x - pMiddleMcp.x, pWrist.y - pMiddleMcp.y));
+            const ratio = Math.hypot(dx, dy) / palm;
+            player.cursor.wasPinching = player.cursor.pinching;
+            if (!player.cursor.pinching && ratio < 0.26) player.cursor.pinching = true;
+            else if (player.cursor.pinching && ratio > 0.36) player.cursor.pinching = false;
+
+            if (player.isLocked || player.finished) return;
+            const cards = Array.from(player.cardsEl.querySelectorAll('.versus-card'));
+            let hovered = null;
+            cards.forEach((c) => {
+              const over = pointInRect(player.cursor.x, player.cursor.y, c.getBoundingClientRect(), 8);
+              c.classList.toggle('border-yellow-300', over);
+              if (over && !hovered) hovered = c;
+              else {
+                const bar = c.querySelector('.dwell-bar');
+                if (bar) bar.style.width = '0%';
+              }
+            });
+
+            if (hovered) {
+              if (player.dwellTarget !== hovered) {
+                player.dwellTarget = hovered;
+                player.dwellStart = now;
+              }
+              player.dwellProgress = Math.min(1, (now - player.dwellStart) / 680);
+              const bar = hovered.querySelector('.dwell-bar');
+              if (bar) bar.style.width = `${Math.round(player.dwellProgress * 100)}%`;
+
+              const pinchStarted = player.cursor.pinching && !player.cursor.wasPinching;
+              if (pinchStarted || player.dwellProgress >= 1) {
+                handleVersusAnswer(player, hovered.dataset.correct === '1', hovered.dataset.optionText || '');
+              }
+            } else {
+              player.dwellTarget = null;
+              player.dwellProgress = 0;
+            }
+          });
+          return;
+        }
 
         const lm = state.latestLandmarks;
         const pThumb = mapLandmarkToScreen(lm[4]);
@@ -2595,40 +3140,66 @@
         const handFresh = state.latestLandmarks && (now - state.lastHandSeenAt < 450);
 
         if (handFresh) {
-          const pts = state.latestLandmarks.map(mapLandmarkToScreen);
+          const handsToDraw = state.screen === 'versus' ? state.latestHands : [state.latestLandmarks];
+          handsToDraw.forEach((lmHand) => {
+            if (!lmHand) return;
+            const pts = lmHand.map(mapLandmarkToScreen);
 
-          // Skeleton bone lines
-          ctx.save();
-          ctx.lineWidth = 2.5;
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)';
-          HAND_CONNECTIONS.forEach(([a, b]) => {
-            ctx.beginPath();
-            ctx.moveTo(pts[a].x, pts[a].y);
-            ctx.lineTo(pts[b].x, pts[b].y);
-            ctx.stroke();
-          });
-
-          // Pinch gap indicator line (thumb tip <-> index tip) in pinch/arrow mode
-          if (state.gameMode === 'pinch' || state.gameMode === 'arrow') {
-            ctx.beginPath();
-            ctx.setLineDash([4, 4]);
-            ctx.moveTo(pts[4].x, pts[4].y);
-            ctx.lineTo(pts[8].x, pts[8].y);
+            ctx.save();
             ctx.lineWidth = 2.5;
-            ctx.strokeStyle = state.isPinching ? '#22c55e' : 'rgba(250, 204, 21, 0.85)';
-            ctx.stroke();
-            ctx.setLineDash([]);
-          }
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)';
+            HAND_CONNECTIONS.forEach(([a, b]) => {
+              ctx.beginPath();
+              ctx.moveTo(pts[a].x, pts[a].y);
+              ctx.lineTo(pts[b].x, pts[b].y);
+              ctx.stroke();
+            });
 
-          // Finger joint dots
-          pts.forEach((p, idx) => {
-            const isTip = idx === 4 || idx === 8;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, isTip ? 5.5 : 3.5, 0, Math.PI * 2);
-            ctx.fillStyle = isTip ? '#facc15' : '#e0f2fe';
-            ctx.fill();
+            if (state.gameMode === 'pinch' || state.gameMode === 'arrow') {
+              ctx.beginPath();
+              ctx.setLineDash([4, 4]);
+              ctx.moveTo(pts[4].x, pts[4].y);
+              ctx.lineTo(pts[8].x, pts[8].y);
+              ctx.lineWidth = 2.5;
+              ctx.strokeStyle = state.isPinching ? '#22c55e' : 'rgba(250, 204, 21, 0.85)';
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+
+            pts.forEach((p, idx) => {
+              const isTip = idx === 4 || idx === 8;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, isTip ? 5.5 : 3.5, 0, Math.PI * 2);
+              ctx.fillStyle = isTip ? '#facc15' : '#e0f2fe';
+              ctx.fill();
+            });
+            ctx.restore();
           });
-          ctx.restore();
+        }
+
+        // Dual cursors for 1 vs 1 split mode
+        if (state.screen === 'versus' && state.versus) {
+          [state.versus.p1, state.versus.p2].forEach((p) => {
+            if (!p.cursor.visible) return;
+            const color = p.slot === 1 ? '#38bdf8' : '#fb7185';
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(p.cursor.x, p.cursor.y, 18, 0, Math.PI * 2);
+            ctx.fillStyle = p.slot === 1 ? 'rgba(56, 189, 248, 0.25)' : 'rgba(251, 113, 133, 0.25)';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = color;
+            ctx.stroke();
+            if (p.dwellProgress > 0) {
+              ctx.beginPath();
+              ctx.arc(p.cursor.x, p.cursor.y, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p.dwellProgress);
+              ctx.lineWidth = 4;
+              ctx.strokeStyle = '#34d399';
+              ctx.stroke();
+            }
+            ctx.restore();
+          });
+          return;
         }
 
         // Cursor Feedback (Normal=Blue, Hover=Yellow Dashed, Missing/Miss=Red, Grab=Green+Symbol)
@@ -2707,16 +3278,42 @@
       // =========================================================
       // 7. BUTTON EVENT BINDINGS
       // =========================================================
+      function setPlayerCount(count) {
+        state.playerCount = count;
+        btnCount1.classList.toggle('selected', count === 1);
+        btnCount2.classList.toggle('selected', count === 2);
+        player2FormRow.classList.toggle('hidden', count === 1);
+        modeSection.classList.toggle('hidden', count === 2);
+        versusInfoBox.classList.toggle('hidden', count === 1);
+        lblPlayer1Name.innerHTML = count === 2
+          ? 'Nama Pemain 1 (Kiri / Atas) <span class="text-rose-400">*</span>'
+          : 'Nama Pemain <span class="text-rose-400">*</span>';
+        playerFormError.classList.add('hidden');
+      }
+
+      btnCount1.addEventListener('click', () => setPlayerCount(1));
+      btnCount2.addEventListener('click', () => setPlayerCount(2));
+
       btnToGuide.addEventListener('click', () => {
-        const name = (playerNameInput.value || '').trim();
-        if (name.length < 2) {
+        const name1 = (playerNameInput.value || '').trim();
+        const name2 = (player2NameInput.value || '').trim();
+        if (name1.length < 2) {
+          playerFormError.textContent = 'Mohon isi Nama Pemain 1 minimal 2 huruf sebelum memulai.';
           playerFormError.classList.remove('hidden');
           playerNameInput.focus();
           return;
         }
+        if (state.playerCount === 2 && name2.length < 2) {
+          playerFormError.textContent = 'Mohon isi Nama Pemain 2 minimal 2 huruf untuk mode 1 vs 1.';
+          playerFormError.classList.remove('hidden');
+          player2NameInput.focus();
+          return;
+        }
         playerFormError.classList.add('hidden');
-        state.playerName = name;
+        state.playerName = name1;
         state.playerClass = (playerClassInput.value || '').trim();
+        state.player2Name = name2;
+        state.player2Class = (player2ClassInput.value || '').trim();
 
         soundEngine.unlock();
         renderGuideForMode();
@@ -2724,6 +3321,22 @@
         if (!state.cameraReady && !state.forceMouseMode) {
           initCameraAndAR();
         }
+      });
+
+      btnInspectP1.addEventListener('click', async () => {
+        if (!state.duelRecords) return;
+        btnInspectP1.className = 'px-3.5 py-1.5 rounded-xl bg-sky-500/45 border border-sky-300 text-xs font-bold text-white cursor-pointer';
+        btnInspectP2.className = 'px-3.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-300/40 text-xs font-bold text-slate-200 cursor-pointer';
+        const { records } = await fetchLeaderboardRecords();
+        renderEndScreenDetails(state.duelRecords[0], records);
+      });
+
+      btnInspectP2.addEventListener('click', async () => {
+        if (!state.duelRecords) return;
+        btnInspectP2.className = 'px-3.5 py-1.5 rounded-xl bg-rose-500/45 border border-rose-300 text-xs font-bold text-white cursor-pointer';
+        btnInspectP1.className = 'px-3.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-300/40 text-xs font-bold text-slate-200 cursor-pointer';
+        const { records } = await fetchLeaderboardRecords();
+        renderEndScreenDetails(state.duelRecords[1], records);
       });
 
       btnBackToStart.addEventListener('click', () => {
@@ -2761,6 +3374,16 @@
       });
 
       playerNameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') btnToGuide.click();
+      });
+
+      player2NameInput.addEventListener('input', () => {
+        if ((player2NameInput.value || '').trim().length >= 2) {
+          playerFormError.classList.add('hidden');
+        }
+      });
+
+      player2NameInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') btnToGuide.click();
       });
 
@@ -2815,11 +3438,18 @@
 
       btnNextPlayer.addEventListener('click', () => {
         stopActiveTimer();
+        if (state.versus && state.versus.timerInterval) {
+          clearInterval(state.versus.timerInterval);
+        }
         soundEngine.stopBgm();
         state.playerName = '';
         state.playerClass = '';
+        state.player2Name = '';
+        state.player2Class = '';
         playerNameInput.value = '';
         playerClassInput.value = '';
+        player2NameInput.value = '';
+        player2ClassInput.value = '';
         showScreen('start');
         playerNameInput.focus();
       });
@@ -2836,8 +3466,23 @@
         if (document.hidden) {
           soundEngine.stopBgm();
           if (state.screen === 'play') pauseActiveTimer();
+          if (state.screen === 'versus' && state.versus) {
+            [state.versus.p1, state.versus.p2].forEach((p) => {
+              if (p.timerRunningSince !== null) {
+                p.activeElapsedMs += performance.now() - p.timerRunningSince;
+                p.timerRunningSince = null;
+              }
+            });
+          }
         } else if (state.screen === 'play') {
           if (!state.isLocked) startActiveTimer();
+          if (soundEngine.isEnabled()) soundEngine.startBgm();
+        } else if (state.screen === 'versus' && state.versus) {
+          [state.versus.p1, state.versus.p2].forEach((p) => {
+            if (!p.isLocked && !p.finished && p.timerRunningSince === null) {
+              p.timerRunningSince = performance.now();
+            }
+          });
           if (soundEngine.isEnabled()) soundEngine.startBgm();
         }
       });
