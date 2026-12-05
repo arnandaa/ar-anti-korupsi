@@ -237,9 +237,15 @@
         <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-white mb-1.5">
           Petualangan AR Anti Korupsi
         </h1>
-        <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed mb-3">
-          10 soal/pemain • Skor +100/benar • Timer, Analisa Peringkat & Rekap Google Sheets
+        <p class="text-xs sm:text-sm text-slate-200/90 leading-relaxed mb-2.5">
+          10 soal/pemain • Skor +100/benar • Timer & Analisa Peringkat
         </p>
+
+        <!-- Peringkat 1-3 Live di Layar Awal -->
+        <div id="startTop3Strip" class="hidden rounded-2xl bg-amber-400/10 border border-amber-300/35 px-3 py-2 mb-3 text-left">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 mb-1">🏆 Peringkat 1–3 Saat Ini</div>
+          <div id="startTop3Items" class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[11px]"></div>
+        </div>
 
         <!-- Pilih Jumlah Pemain: Solo vs 1 vs 1 -->
         <div class="grid grid-cols-2 gap-2 mb-3">
@@ -556,14 +562,15 @@
           <div id="wrongReviewPanel" class="hidden mt-3 pt-3 border-t border-white/15 space-y-2 max-h-44 overflow-y-auto"></div>
         </div>
 
-        <!-- Mini Leaderboard Top 5 -->
+        <!-- Podium Peringkat 1–3 & Daftar Top 5 -->
         <div class="rounded-2xl bg-slate-900/50 border border-white/15 p-4 text-left mb-5">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
-            <h3 class="text-xs sm:text-sm font-extrabold text-white">🏆 Papan Peringkat Sementara (Top 5)</h3>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-xs sm:text-sm font-extrabold text-white">🏆 Podium & Peringkat Pemain</h3>
             <button id="btnOpenLeaderboardEnd" type="button" class="text-xs font-bold text-sky-300 hover:text-sky-200 underline cursor-pointer">
-              Lihat Semua & Rekap Guru
+              Lihat Semua Peringkat
             </button>
           </div>
+          <div id="endPodiumGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3"></div>
           <div id="endLeaderboardPreview" class="space-y-1.5 text-xs"></div>
         </div>
 
@@ -578,59 +585,33 @@
       </div>
     </section>
 
-    <!-- MODAL: Papan Skor & Analisa Kelas (Guru + Online Google Sheets) -->
+    <!-- MODAL: Papan Peringkat (Podium 1-3 + List Peringkat Bersih) -->
     <div id="leaderboardModal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
       <div class="glass-panel max-w-4xl w-full rounded-3xl p-4 sm:p-6 max-h-[92dvh] flex flex-col">
         <div class="flex items-center justify-between gap-3 pb-3 border-b border-white/15">
           <div>
-            <h2 class="text-lg sm:text-2xl font-extrabold text-white">🏆 Papan Skor & Analisa Pemain</h2>
-            <p id="leaderboardSourceLabel" class="text-xs text-sky-200 mt-0.5">Sumber: Penyimpanan Lokal Perangkat</p>
+            <h2 class="text-lg sm:text-2xl font-extrabold text-white">🏆 Papan Peringkat Pemain</h2>
+            <p id="leaderboardSourceLabel" class="text-xs text-sky-200 mt-0.5">Memuat papan peringkat...</p>
           </div>
-          <button id="btnCloseLeaderboard" type="button" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold cursor-pointer">
-            Tutup ✕
-          </button>
-        </div>
-
-        <!-- Ringkasan Analisa Kelas -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 my-3 text-left">
-          <div class="rounded-xl bg-white/10 border border-white/15 p-2.5">
-            <div class="text-[11px] text-slate-300">Jumlah Pemain</div>
-            <div id="statTotalPlayers" class="text-lg font-extrabold text-white">0</div>
-          </div>
-          <div class="rounded-xl bg-white/10 border border-white/15 p-2.5">
-            <div class="text-[11px] text-slate-300">Rata-rata Skor</div>
-            <div id="statAvgScore" class="text-lg font-extrabold text-emerald-300">0</div>
-          </div>
-          <div class="rounded-xl bg-white/10 border border-white/15 p-2.5">
-            <div class="text-[11px] text-slate-300">Rata-rata Waktu</div>
-            <div id="statAvgDuration" class="text-lg font-extrabold text-sky-300">00:00</div>
-          </div>
-          <div class="rounded-xl bg-white/10 border border-white/15 p-2.5">
-            <div class="text-[11px] text-slate-300">Nilai Perlu Dilatih</div>
-            <div id="statWeakestValue" class="text-sm font-extrabold text-amber-300 truncate">-</div>
-          </div>
-        </div>
-
-        <!-- Pengaturan URL Google Sheets -->
-        <div class="rounded-2xl bg-slate-900/60 border border-white/15 p-3 mb-3">
-          <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-            <label for="sheetsUrlInput" class="text-xs font-bold text-emerald-200 shrink-0">Link Google Sheets Web App:</label>
-            <input id="sheetsUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3 py-1.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-xs focus:outline-none focus:border-emerald-400" />
-            <button id="btnSaveSheetsUrl" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer shrink-0">
-              Simpan & Sinkron
+          <div class="flex items-center gap-2">
+            <button id="btnRefreshOnline" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer">
+              🔄 Refresh
+            </button>
+            <button id="btnCloseLeaderboard" type="button" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold cursor-pointer">
+              Tutup ✕
             </button>
           </div>
-          <p id="sheetsConfigStatus" class="text-[11px] text-slate-300 mt-1.5">
-            Tempel URL Web App Google Apps Script agar skor semua HP terkumpul online otomatis.
-          </p>
         </div>
 
-        <!-- Tabel Skor -->
+        <!-- Podium Peringkat 1 - 3 -->
+        <div id="modalPodiumGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 my-3"></div>
+
+        <!-- Daftar Peringkat -->
         <div class="flex-1 overflow-auto rounded-2xl border border-white/15 bg-slate-950/40">
           <table class="w-full text-left text-xs sm:text-sm">
             <thead class="bg-white/10 text-slate-200 sticky top-0">
               <tr>
-                <th class="py-2.5 px-3 font-bold">#</th>
+                <th class="py-2.5 px-3 font-bold">Peringkat</th>
                 <th class="py-2.5 px-3 font-bold">Nama</th>
                 <th class="py-2.5 px-3 font-bold">Kelas</th>
                 <th class="py-2.5 px-3 font-bold">Mode</th>
@@ -642,21 +623,6 @@
             </thead>
             <tbody id="leaderboardTableBody" class="divide-y divide-white/10 text-slate-100"></tbody>
           </table>
-        </div>
-
-        <!-- Tombol Aksi Modal -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 mt-3 border-t border-white/15">
-          <div class="flex flex-wrap gap-2">
-            <button id="btnExportCsv" type="button" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-bold text-xs cursor-pointer">
-              📥 Download CSV (Excel)
-            </button>
-            <button id="btnRefreshOnline" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs cursor-pointer">
-              🔄 Refresh Data
-            </button>
-          </div>
-          <button id="btnClearLocalHistory" type="button" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/40 border border-rose-400/40 text-rose-200 font-bold text-xs cursor-pointer">
-            🗑️ Hapus Riwayat Lokal
-          </button>
         </div>
       </div>
     </div>
@@ -978,22 +944,17 @@
       const valueBreakdownList = document.getElementById('valueBreakdownList');
       const btnToggleWrongReview = document.getElementById('btnToggleWrongReview');
       const wrongReviewPanel = document.getElementById('wrongReviewPanel');
+      const startTop3Strip = document.getElementById('startTop3Strip');
+      const startTop3Items = document.getElementById('startTop3Items');
+      const endPodiumGrid = document.getElementById('endPodiumGrid');
       const endLeaderboardPreview = document.getElementById('endLeaderboardPreview');
 
       const leaderboardModal = document.getElementById('leaderboardModal');
       const btnCloseLeaderboard = document.getElementById('btnCloseLeaderboard');
       const leaderboardSourceLabel = document.getElementById('leaderboardSourceLabel');
-      const statTotalPlayers = document.getElementById('statTotalPlayers');
-      const statAvgScore = document.getElementById('statAvgScore');
-      const statAvgDuration = document.getElementById('statAvgDuration');
-      const statWeakestValue = document.getElementById('statWeakestValue');
-      const sheetsUrlInput = document.getElementById('sheetsUrlInput');
-      const btnSaveSheetsUrl = document.getElementById('btnSaveSheetsUrl');
-      const sheetsConfigStatus = document.getElementById('sheetsConfigStatus');
+      const modalPodiumGrid = document.getElementById('modalPodiumGrid');
       const leaderboardTableBody = document.getElementById('leaderboardTableBody');
-      const btnExportCsv = document.getElementById('btnExportCsv');
       const btnRefreshOnline = document.getElementById('btnRefreshOnline');
-      const btnClearLocalHistory = document.getElementById('btnClearLocalHistory');
 
       const HAND_CONNECTIONS = [
         [0,1],[1,2],[2,3],[3,4],
@@ -1516,7 +1477,52 @@
         return formatDuration(r ? r.durationMs : 0);
       }
 
+      function getRankEmoticon(idx) {
+        const icons = ['🥇', '🥈', '🥉', '🏅', '🎖️'];
+        return idx < icons.length ? icons[idx] : `#${idx + 1}`;
+      }
+
+      function renderPodiumInto(containerEl, records, currentId = null) {
+        if (!containerEl) return;
+        const top3 = records.slice(0, 3);
+        if (!top3.length) {
+          containerEl.innerHTML = '<div class="sm:col-span-3 rounded-2xl bg-white/5 border border-white/10 p-3 text-center text-xs text-slate-300">Belum ada juara — jadilah peringkat 🥇 pertama!</div>';
+          return;
+        }
+
+        // Visual podium order on desktop: #2 (left), #1 (center), #3 (right)
+        const slots = [
+          { rankIdx: 1, label: 'Peringkat 2', badge: '🥈', orderCls: 'sm:order-1', cardCls: 'bg-slate-400/15 border-slate-300/45', titleCls: 'text-slate-200' },
+          { rankIdx: 0, label: 'Juara 1', badge: '🥇', orderCls: 'sm:order-2 sm:-translate-y-1', cardCls: 'bg-gradient-to-b from-amber-400/25 to-yellow-500/10 border-amber-300/70 shadow-lg shadow-amber-950/40', titleCls: 'text-amber-300' },
+          { rankIdx: 2, label: 'Peringkat 3', badge: '🥉', orderCls: 'sm:order-3', cardCls: 'bg-orange-500/15 border-orange-300/45', titleCls: 'text-orange-200' }
+        ];
+
+        containerEl.innerHTML = slots.map((slot) => {
+          const r = top3[slot.rankIdx];
+          if (!r) {
+            return `
+              <div class="${slot.orderCls} rounded-2xl border border-dashed border-white/15 bg-white/5 p-2.5 text-center flex flex-col items-center justify-center">
+                <div class="text-xl opacity-60">${slot.badge}</div>
+                <div class="text-[11px] font-bold text-slate-400 mt-0.5">${slot.label}</div>
+                <div class="text-[10px] text-slate-500">Menunggu pemain</div>
+              </div>
+            `;
+          }
+          const isMe = currentId && r.id === currentId;
+          const cls = r.playerClass && r.playerClass !== '-' ? ` • ${escapeHtml(r.playerClass)}` : '';
+          return `
+            <div class="${slot.orderCls} rounded-2xl border p-2.5 text-center ${slot.cardCls} ${isMe ? 'ring-2 ring-emerald-400' : ''}">
+              <div class="text-2xl leading-none">${slot.badge}</div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wide mt-1 ${slot.titleCls}">${slot.label}</div>
+              <div class="text-xs sm:text-sm font-extrabold text-white truncate mt-0.5">${escapeHtml(r.playerName)}${cls}</div>
+              <div class="text-xs font-extrabold text-emerald-300 mt-0.5">${Number(r.score || 0)} pts <span class="text-sky-300 font-semibold">• ⏱️ ${escapeHtml(safeDurationText(r))}</span></div>
+            </div>
+          `;
+        }).join('');
+      }
+
       function renderEndLeaderboard(records, currentId) {
+        renderPodiumInto(endPodiumGrid, records, currentId);
         const top5 = records.slice(0, 5);
         if (!top5.length) {
           endLeaderboardPreview.innerHTML = '<div class="text-slate-300">Belum ada data pemain.</div>';
@@ -1524,12 +1530,12 @@
         }
         endLeaderboardPreview.innerHTML = top5.map((r, idx) => {
           const isMe = r.id === currentId;
-          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+          const medal = getRankEmoticon(idx);
           const cls = r.playerClass && r.playerClass !== '-' ? ` (${escapeHtml(r.playerClass)})` : '';
           return `
             <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl ${isMe ? 'bg-emerald-500/25 border border-emerald-300/60' : 'bg-white/5 border border-white/10'}">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="font-extrabold w-6 shrink-0">${medal}</span>
+                <span class="font-extrabold w-7 text-center shrink-0 text-sm">${medal}</span>
                 <span class="font-bold text-white truncate">${escapeHtml(r.playerName)}${cls}</span>
               </div>
               <div class="flex items-center gap-3 shrink-0 tabular-nums">
@@ -1544,55 +1550,22 @@
 
       async function openLeaderboardModal() {
         leaderboardModal.classList.remove('hidden');
-        sheetsUrlInput.value = getSheetsUrl();
-        leaderboardTableBody.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-300">Memuat data skor...</td></tr>';
+        leaderboardSourceLabel.textContent = 'Memuat peringkat dari Google Sheets...';
+        leaderboardTableBody.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-300">Memuat data peringkat...</td></tr>';
 
         const { records, source } = await fetchLeaderboardRecords();
         state.cachedRecords = records;
 
         if (source === 'sheets') {
-          leaderboardSourceLabel.textContent = 'Sumber: Google Sheets Online (Real-time Multi-Perangkat)';
+          leaderboardSourceLabel.textContent = `Live Google Sheets • Total ${records.length} Pemain`;
         } else if (source === 'local-fallback') {
-          leaderboardSourceLabel.textContent = 'Sumber: Lokal Perangkat (Google Sheets sedang offline/gagal dimuat)';
+          leaderboardSourceLabel.textContent = `Lokal Perangkat (Offline) • Total ${records.length} Pemain`;
         } else {
-          leaderboardSourceLabel.textContent = 'Sumber: Penyimpanan Lokal Perangkat';
+          leaderboardSourceLabel.textContent = `Lokal Perangkat • Total ${records.length} Pemain`;
         }
 
-        // Class aggregate analytics
-        statTotalPlayers.textContent = String(records.length);
-        if (records.length > 0) {
-          const avgScore = Math.round(records.reduce((s, r) => s + Number(r.score || 0), 0) / records.length);
-          const avgMs = Math.round(records.reduce((s, r) => s + Number(r.durationMs || 0), 0) / records.length);
-          statAvgScore.textContent = String(avgScore);
-          statAvgDuration.textContent = formatDuration(avgMs);
-
-          // Compute weakest value across local detailed records
-          const valueAgg = {};
-          loadLocalRecords().forEach((rec) => {
-            if (!rec.valueBreakdown) return;
-            Object.entries(rec.valueBreakdown).forEach(([val, stat]) => {
-              if (!valueAgg[val]) valueAgg[val] = { correct: 0, total: 0 };
-              valueAgg[val].correct += stat.correct;
-              valueAgg[val].total += stat.total;
-            });
-          });
-          let weakest = '-';
-          let lowestAcc = 1.01;
-          Object.entries(valueAgg).forEach(([val, stat]) => {
-            if (stat.total > 0) {
-              const acc = stat.correct / stat.total;
-              if (acc < lowestAcc && stat.correct < stat.total) {
-                lowestAcc = acc;
-                weakest = `${val} (${Math.round(acc * 100)}%)`;
-              }
-            }
-          });
-          statWeakestValue.textContent = weakest;
-        } else {
-          statAvgScore.textContent = '0';
-          statAvgDuration.textContent = '00:00';
-          statWeakestValue.textContent = '-';
-        }
+        const curId = state.currentRecord ? state.currentRecord.id : null;
+        renderPodiumInto(modalPodiumGrid, records, curId);
 
         if (!records.length) {
           leaderboardTableBody.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-300">Belum ada pemain yang menyelesaikan permainan.</td></tr>';
@@ -1600,12 +1573,12 @@
         }
 
         leaderboardTableBody.innerHTML = records.map((r, idx) => {
-          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}`;
-          const isCurrent = state.currentRecord && r.id === state.currentRecord.id;
+          const medal = getRankEmoticon(idx);
+          const isCurrent = curId && r.id === curId;
           const modeTxt = r.gameMode || 'Solo';
           return `
             <tr class="${isCurrent ? 'bg-emerald-500/20' : 'hover:bg-white/5'}">
-              <td class="py-2.5 px-3 font-extrabold">${medal}</td>
+              <td class="py-2.5 px-3 font-extrabold text-sm">${medal} <span class="text-[11px] text-slate-400 font-semibold">${idx < 5 ? `#${idx + 1}` : ''}</span></td>
               <td class="py-2.5 px-3 font-bold text-white">${escapeHtml(r.playerName)}</td>
               <td class="py-2.5 px-3 text-slate-300">${escapeHtml(r.playerClass || '-')}</td>
               <td class="py-2.5 px-3 text-[11px] text-purple-200">${escapeHtml(modeTxt)}</td>
@@ -1616,42 +1589,6 @@
             </tr>
           `;
         }).join('');
-      }
-
-      function exportRecordsCsv() {
-        const records = state.cachedRecords.length ? state.cachedRecords : sortRecords(loadLocalRecords());
-        if (!records.length) return;
-
-        const headers = ['Peringkat', 'Nama', 'Kelas', 'Mode', 'Skor', 'Benar', 'Salah', 'Akurasi (%)', 'Waktu', 'Waktu (ms)', 'Rata-rata (dtk/soal)', 'Tanggal'];
-        const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-        const lines = [headers.map(csvCell).join(',')];
-
-        records.forEach((r, idx) => {
-          lines.push([
-            idx + 1,
-            r.playerName,
-            r.playerClass || '-',
-            r.gameMode || 'Solo',
-            r.score,
-            r.correctCount,
-            r.wrongCount,
-            r.accuracyPercent || Math.round((Number(r.correctCount || 0) / 10) * 100),
-            safeDurationText(r),
-            r.durationMs || 0,
-            r.avgQuestionSec || 0,
-            r.playedAt || ''
-          ].map(csvCell).join(','));
-        });
-
-        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `rekap-skor-ar-antikorupsi-${new Date().toISOString().slice(0, 10)}.csv`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
       }
 
       // =========================================================
@@ -3431,35 +3368,7 @@
         leaderboardModal.classList.add('hidden');
       });
 
-      btnSaveSheetsUrl.addEventListener('click', async () => {
-        const val = (sheetsUrlInput.value || '').trim();
-        setSheetsUrl(val);
-        sheetsConfigStatus.textContent = val
-          ? 'Link Google Sheets disimpan! Memuat data online...'
-          : 'Link dikosongkan. Menggunakan penyimpanan lokal.';
-        await openLeaderboardModal();
-      });
-
       btnRefreshOnline.addEventListener('click', openLeaderboardModal);
-      btnExportCsv.addEventListener('click', exportRecordsCsv);
-
-      btnClearLocalHistory.addEventListener('click', () => {
-        const now = performance.now();
-        if (now > state.confirmClearUntil) {
-          state.confirmClearUntil = now + 4000;
-          btnClearLocalHistory.textContent = 'Klik sekali lagi untuk hapus!';
-          setTimeout(() => {
-            if (performance.now() > state.confirmClearUntil) {
-              btnClearLocalHistory.textContent = '🗑️ Hapus Riwayat Lokal';
-            }
-          }, 4100);
-          return;
-        }
-        state.confirmClearUntil = 0;
-        btnClearLocalHistory.textContent = '🗑️ Hapus Riwayat Lokal';
-        try { localStorage.removeItem(STORAGE_RECORDS_KEY); } catch (_) {}
-        openLeaderboardModal();
-      });
 
       btnToggleWrongReview.addEventListener('click', () => {
         wrongReviewPanel.classList.toggle('hidden');
@@ -3489,6 +3398,7 @@
         player2NameInput.value = '';
         player2ClassInput.value = '';
         showScreen('start');
+        refreshStartTop3();
         playerNameInput.focus();
       });
 
@@ -3547,8 +3457,25 @@
         }
       });
 
-      // Initialize mode cards and independent render loop
+      async function refreshStartTop3() {
+        const { records } = await fetchLeaderboardRecords();
+        const top3 = records.slice(0, 3);
+        if (!top3.length) {
+          startTop3Strip.classList.add('hidden');
+          return;
+        }
+        startTop3Strip.classList.remove('hidden');
+        startTop3Items.innerHTML = top3.map((r, idx) => `
+          <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/55 border border-white/15">
+            <span class="font-bold text-white truncate">${getRankEmoticon(idx)} ${escapeHtml(r.playerName)}</span>
+            <span class="shrink-0 font-extrabold text-emerald-300">${Number(r.score || 0)} <span class="text-sky-300 font-normal">(${escapeHtml(safeDurationText(r))})</span></span>
+          </div>
+        `).join('');
+      }
+
+      // Initialize mode cards, top 3 strip, and independent render loop
       renderStartModeGrid();
+      refreshStartTop3();
       requestAnimationFrame(drawLoop);
     })();
   </script>
